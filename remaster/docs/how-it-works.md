@@ -1,7 +1,7 @@
 # How our version works
 
-Colin McRae Rally 2.0 (USA, SLUS-01222) with a new car and new pages, as a disc for any PS1 emulator. No byte of the game
-is in this repo: what comes from the disc is read from your own disc while building, and lives only in `remaster/build/`,
+Colin McRae Rally 2.0 (USA, SLUS-01222) with a new car and new pages, as a disc for any PS1 emulator. No file or picture
+of the game is in this repo, only the few bytes needed to recognise what we change: what comes from the disc is read from your own disc while building, and lives only in `remaster/build/`,
 which git ignores.
 
 What the original game is inside: [INSIDE.md](../../INSIDE.md) and [decomp/](../../decomp). An address like GAME/8005E560 is

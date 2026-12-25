@@ -5,7 +5,7 @@
                                               boot file + every executable, measured
   psx-kit extract <disc.cue|iso> <out-dir> [--only REGEX]
                                               copy files out (the image is never written)
-  psx-kit split   <exe | disc.cue --disc PATH> <work-dir> [--base HEX]
+  psx-kit split   <exe | disc.cue --disc PATH> <work-dir> [--base HEX] [--starts FILE]
                                               F1: assembly, rebuild, sha1 proof, Sony names
   psx-kit recomp-profile <disc.cue> <out.json> [--include RX] [--skip RX] [--raw PATH=HEX ...]
                                               F2: PSXRecomp ahead-of-time profile
@@ -141,7 +141,9 @@ def cmd_split(args):
         exe_path = args.exe
     try:
         r = splitmod.run(exe_path, work, use_signatures=not args.no_sony,
-                         base=int(args.base, 16) if args.base else None)
+                         base=int(args.base, 16) if args.base else None, head_data=args.head_data,
+                         starts=splitmod.load_starts(args.starts) if args.starts else (),
+                         sizes=splitmod.load_sizes(args.starts) if args.starts else None)
     except splitmod.SplitError as e:
         print(f"error: {e} (log: {os.path.join(work, 'split.log')})", file=sys.stderr)
         return 1
@@ -150,6 +152,8 @@ def cmd_split(args):
     else:
         print(f"{'IDENTICAL' if r['identical'] else 'DIFFERENT'}  sha1 {r['rebuilt_sha1']}  (original {r['original_sha1']})")
         print(f"functions {r['functions']}  sony named {r['sony_functions_named']} {r['sony_by_library']}")
+        if r.get("listed_starts_labelled"):
+            print(f"listed starts labelled {r['listed_starts_labelled']} (--starts)")
         print(f"instructions {r['instructions_decoded']}  raw words {r['raw_words']}  rewritten for llvm {r['lines_rewritten_for_llvm']}  {r['seconds']} s")
         print(f"psyq versions covering most: {r['psyq_versions_covering_most']}")
         print(f"work folder: {work}")
@@ -212,8 +216,12 @@ def cmd_recomp_profile(args):
 def cmd_match(args):
     from . import match
     flags = tuple(args.flags.split()) if args.flags else ("-O2", "-G8")
-    text, exact = match.report(args.work, args.c_file, args.func, f"gcc-{args.cc}-psx", flags, maspsx=args.maspsx,
-                               maspsx_args=tuple(args.maspsx_args.split()), include=tuple(args.include), assembler=args.assembler)
+    try:
+        text, exact = match.report(args.work, args.c_file, args.func, f"gcc-{args.cc}-psx", flags, maspsx=args.maspsx,
+                                   maspsx_args=tuple(args.maspsx_args.split()), include=tuple(args.include), assembler=args.assembler)
+    except (RuntimeError, KeyError) as e:  # compiler message or "func_X not in <work>/asm" (the .c name = the function), not a traceback
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     print(text)
     return 0 if exact else 1
 
@@ -299,6 +307,11 @@ def main(argv=None):
     s.add_argument("--disc", metavar="PATH_ON_DISC", help="take the executable from this path on the disc image")
     s.add_argument("--no-sony", action="store_true", help="skip Sony signature naming")
     s.add_argument("--base", metavar="HEX", help="headerless overlay: the whole file is loaded at this address (measure it first)")
+    s.add_argument("--head-data", action="store_true",
+                   help="data before the first function (tables, texts) becomes its own data stretch (SSS voce 563)")
+    s.add_argument("--starts", metavar="FILE",
+                   help="per-game list of function starts the split cannot see (one hex address per line, # comments; "
+                        "`ADDR size:BYTES` = a function the split cut in two)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_split)
     s = sub.add_parser("recomp-profile", help="F2: aot/overlays.json for PSXRecomp from the disc's executables")
@@ -313,11 +326,11 @@ def main(argv=None):
     s = sub.add_parser("match", help="F4: does a C function rebuild to the original words? (exit 0 = MATCH)")
     s.add_argument("work", help="split work folder of the program (psx-kit split)")
     s.add_argument("c_file", help="C file; the function is named like the file unless --func")
-    s.add_argument("--func"); s.add_argument("--cc", default="2.7.2", choices=["2.7.2", "2.8.1", "2.91.66", "2.95.2"])
+    s.add_argument("--func"); s.add_argument("--cc", default="2.7.2", help="gcc version: any gcc-<version>-psx folder of the toolchains (psxkit.match.TC)")
     s.add_argument("--flags", help='compiler flags, default "-O2 -G8"'); s.add_argument("--maspsx", action="store_true")
     s.add_argument("--maspsx-args", default="", help='extra maspsx options, e.g. "--dont-expand-li"')
     s.add_argument("--include", "-I", action="append", default=[], help="extra header folder (repeatable)")
-    s.add_argument("--assembler", choices=["as", "llvm"], default="as",
+    s.add_argument("--assembler", choices=["as", "llvm", "sonyas"], default="as",
                    help="as = GNU as 2.6 of the toolchain; llvm = llvm-mc (no hazard nops under noreorder, like Sony's)")
     s.set_defaults(fn=cmd_match)
     s = sub.add_parser("calls", help="call tree (or callers) of a function in a split work folder")

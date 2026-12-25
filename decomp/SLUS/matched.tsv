@@ -1,75 +1,586 @@
 # name	words	flags (gcc 2.8.1 PSX + maspsx --dont-expand-li)
+func_80017C4C	2	-O2 -G0
+func_8001AF30	8	-O2 -G0
+func_8001AF50	2	-O2 -G0
+func_8001AF58	2	-O2 -G0
+func_8001AF60	2	-O2 -G0
+func_8001AF68	2	-O2 -G0
+func_8001AF70	2	-O2 -G0
+func_8001AF78	89	-O2 -G0
+func_8001B0DC	133	-O2 -G0
 func_8001B2F0	4	-O2 -G0
+func_8001B300	125	-O2 -G0 llvm
+func_8001B4F4	72	-O2 -G0
+func_8001B614	71	-O2 -G0
+func_8001B730	145	-O2 -G0
 func_8001B974	2	-O2 -G0
 func_8001B97C	2	-O2 -G0
+func_8001B984	31	-O2 -G0
+func_8001BA00	11	-O2 -G0
+func_8001BA2C	16	-O2 -G0
+func_8001BA6C	43	-O2 -G0
+func_8001BB18	23	-O2 -G0
+func_8001BB74	13	-O2 -G0
+func_8001BBA8	13	-O2 -G0
+func_8001BBDC	29	-O2 -G0
+func_8001BC50	18	-O2 -G0
+func_8001BC98	18	-O2 -G0
+func_8001BCE0	18	-O2 -G0
+func_8001BD28	18	-O2 -G0
+func_8001BD70	23	-O2 -G0
+func_8001BDCC	2	-O2 -G0
+func_8001BDD4	14	-O2 -G0
+func_8001BE0C	14	-O2 -G0
+func_8001BE44	14	-O2 -G0
+func_8001BE7C	14	-O2 -G0
+func_8001BEB4	14	-O2 -G0
+func_8001BEEC	15	-O2 -G0
+func_8001BF28	15	-O2 -G0
+func_8001BF64	15	-O2 -G0
+func_8001BFA0	14	-O2 -G0
+func_8001BFD8	20	-O2 -G0
+func_8001C028	7	-O2 -G0
+func_8001C044	6	-O2 -G0
+func_8001C05C	6	-O2 -G0
+func_8001C074	7	-O2 -G0
+func_8001C090	61	-O2 -G0
+func_8001C184	74	-O2 -G0
+func_8001C2AC	32	-O2 -G0
+func_8001C32C	50	-O2 -G0 llvm
+func_8001C3F4	16	-O2 -G0
+func_8001C434	3	-O2 -G0
+func_8001C440	47	-O2 -G0
+func_8001C4FC	43	-O2 -G0
+func_8001C5A8	255	-O2 -G0
+func_8001C9A4	55	-O2 -G0
+func_8001CA80	4	-O2 -G0
+func_8001CA90	3	-O2 -G0
+func_8001CA9C	4	-O2 -G0
+func_8001CAAC	7	-O2 -G0
 func_8001CAC8	6	-O2 -G0
 func_8001CAE0	6	-O2 -G0
 func_8001CAF8	6	-O2 -G0
+func_8001CB10	6	-O2 -G0
+func_8001CB28	6	-O2 -G0
+func_8001CB40	11	-O2 -G0
+func_8001CB6C	6	-O2 -G0
+func_8001CB84	3	-O2 -G0
 func_8001CB90	3	-O2 -G0
+func_8001CB9C	4	-O2 -G0
+func_8001CBAC	9	-O2 -G0
+func_8001CBD0	4	-O2 -G0
+func_8001CBE0	10	-O2 -G0
+func_8001CC08	6	-O2 -G0
+func_8001CC20	11	-O2 -G0
+func_8001CC4C	6	-O2 -G0
+func_8001CC64	11	-O2 -G0
+func_8001CC90	6	-O2 -G0
+func_8001CCA8	11	-O2 -G0
+func_8001CCD4	11	-O2 -G0
+func_8001CD00	11	-O2 -G0
+func_8001CD2C	11	-O2 -G0
+func_8001CD58	9	-O2 -G0
+func_8001CD7C	3	-O2 -G0
+func_8001CD88	4	-O2 -G0
+func_8001CD98	10	-O2 -G0
+func_8001CDC0	3	-O2 -G0
+func_8001CDCC	4	-O2 -G0
+func_8001CDDC	4	-O2 -G0
+func_8001CDEC	4	-O2 -G0
+func_8001CDFC	3	-O2 -G0
+func_8001CE08	6	-O2 -G0
+func_8001CE20	6	-O2 -G0
+func_8001CE38	18	-O2 -G0
+func_8001CE80	7	-O2 -G0
+func_8001CE9C	7	-O2 -G0
+func_8001CEB8	4	-O2 -G0
+func_8001CEC8	7	-O2 -G0
+func_8001CEE4	6	-O2 -G0
+func_8001CEFC	8	-O2 -G0
+func_8001CF1C	54	-O2 -G0
+func_8001CFF4	69	-O2 -G0
+func_8001D108	70	-O2 -G0
+func_8001D220	150	-O2 -G0
+func_8001D478	76	-O2 -G0
+func_8001D5A8	92	-O2 -G0
+func_8001D718	28	-O2 -G0
+func_8001D788	28	-O2 -G0
+func_8001D7F8	28	-O2 -G0
+func_8001D868	56	-O2 -G0
+func_8001D948	86	-O2 -G0
+func_8001DAA0	402	-O2 -G0
+func_8001E0E8	115	-O2 -G0
+func_8001E2B4	46	-O2 -G0
+func_8001E36C	26	-O2 -G0
+func_8001E3D4	32	-O2 -G0
+func_8001E454	52	-O2 -G0
+func_8001E524	46	-O2 -G0
+func_8001E5DC	76	-O2 -G0
+func_8001E70C	46	-O2 -G0
+func_8001E7C4	81	-O2 -G0
+func_8001E908	46	-O2 -G0
+func_8001E9C0	23	-O2 -G0
+func_8001EA1C	32	-O2 -G0
+func_8001EA9C	53	-O2 -G0
+func_8001EB70	50	-O2 -G0
+func_8001EC38	25	-O2 -G0
+func_8001EC9C	42	-O2 -G0
+func_8001ED44	43	-O2 -G0
+func_8001EDF0	69	-O2 -G0
+func_8001EF04	25	-O2 -G0
+func_8001EF68	26	-O2 -G0
+func_8001EFD0	7	-O2 -G0
+func_8001EFEC	43	-O2 -G0
+func_8001F098	651	-O2 -G0
+func_8001FAC4	112	-O2 -G0
+func_8001FC84	59	-O2 -G0
+func_8001FD70	101	-O2 -G0
+func_8001FF04	101	-O2 -G0
+func_80020098	94	-O2 -G0
+func_80020210	177	-O2 -G0
+func_800204D4	300	-O2 -G0
+func_80020984	178	-O2 -G0
+func_80020C4C	80	-O2 -G0
+func_80020D8C	20	-O2 -G0
+func_80020DDC	6	-O2 -G0
+func_80020DF4	10	-O2 -G0
+func_80020E1C	6	-O2 -G0
+func_80020E34	11	-O2 -G0
+func_80020E60	4	-O2 -G0
+func_80020E70	3	-O2 -G0
+func_80020E7C	6	-O2 -G0
+func_80020E94	17	-O2 -G0
 func_80020ED8	4	-O2 -G0
+func_80020EE8	4	-O2 -G0
+func_80020EF8	15	-O2 -G0
 func_80020F34	4	-O2 -G0
+func_80020F44	4	-O2 -G0
+func_80020F54	4	-O2 -G0
+func_80020F64	4	-O2 -G0
+func_80020F74	38	-O2 -G0
+func_8002100C	3	-O2 -G0
+func_80021018	24	-O2 -G0
+func_80021078	32	-O2 -G0
+func_800210F8	10	-O2 -G0
+func_80021120	6	-O2 -G0
+func_80021138	5	-O2 -G0
+func_8002114C	4	-O2 -G0
+func_8002115C	4	-O2 -G0
+func_8002116C	9	-O2 -G0
+func_80021190	20	-O2 -G0
+func_800211E0	6	-O2 -G0
+func_800211F8	4	-O2 -G0
+func_80021208	6	-O2 -G0
+func_80021220	6	-O2 -G0
 func_80021238	6	-O2 -G0
+func_80021250	6	-O2 -G0
+func_80021268	6	-O2 -G0
+func_80021280	6	-O2 -G0
+func_80021298	6	-O2 -G0
+func_800212B0	4	-O2 -G0
+func_800212C0	6	-O2 -G0
+func_800212D8	44	-O2 -G0
+func_80021388	40	-O2 -G0
+func_80021428	39	-O2 -G0
+func_800214C4	7	-O2 -G0
+func_800214E0	59	-O2 -G0
+func_800215CC	3	-O2 -G0
+func_800215D8	4	-O2 -G0
+func_800215E8	19	-O2 -G0
+func_80021634	26	-O2 -G0
+func_8002169C	28	-O2 -G0
+func_8002170C	6	-O2 -G0
+func_80021724	4	-O2 -G0
+func_80021734	6	-O2 -G0
+func_8002174C	6	-O2 -G0
+func_80021764	13	-O2 -G0
+func_80021798	24	-O2 -G0
+func_800217F8	49	-O2 -G0
+func_800218BC	124	-O2 -G0
+func_80021AAC	153	-O2 -G0
+func_80021D10	87	-O2 -G0
+func_80021E6C	98	-O2 -G0
+func_80021FF4	90	-O2 -G0
+func_8002215C	82	-O2 -G0
+func_800222A4	100	-O2 -G0
+func_80022434	106	-O2 -G0
+func_800225DC	132	-O2 -G0
+func_800227EC	133	-O2 -G0
+func_80022A00	119	-O2 -G0
+func_80022BDC	133	-O2 -G0
+func_80022DF0	80	-O2 -G0
+func_80022F30	15	-O2 -G0
+func_80022F6C	24	-O2 -G0
+func_80022FCC	17	-O2 -G0
+func_80023010	26	-O2 -G0
+func_80023078	22	-O2 -G0
+func_800230D0	36	-O2 -G0
+func_80023160	17	-O2 -G0
+func_800231A4	40	-O2 -G0
+func_80023244	37	-O2 -G0
+func_800232D8	19	-O2 -G0
+func_80023324	42	-O2 -G0
+func_800233CC	23	-O2 -G0
+func_80023428	21	-O2 -G0
+func_8002347C	7	-O2 -G0
 func_80023498	40	-O2 -G0
+func_80023538	49	-O2 -G0
 func_800235FC	41	-O2 -G0
+func_800236A0	28	-O2 -G0
+func_80023710	22	-O2 -G0
+func_80023768	17	-O2 -G0
 func_800237AC	3	-O2 -G0
 func_800237B8	28	-O2 -G0
 func_80023828	22	-O2 -G0
 func_80023880	22	-O2 -G0
+func_800238D8	3	-O2 -G0
+func_800238E4	126	-O2 -G0
+func_80023ADC	74	-O2 -G0
+func_80023C04	80	-O2 -G0
+func_80023D44	94	-O2 -G0
+func_80023EBC	27	-O2 -G0
+func_80023F28	14	-O2 -G0
+func_80023F60	6	-O2 -G0
+func_80023F78	6	-O2 -G0
+func_80023F90	6	-O2 -G0
+func_80023FA8	7	-O2 -G0
+func_80023FC4	7	-O2 -G0
+func_80023FE0	6	-O2 -G0
+func_80023FF8	24	-O2 -G0
+func_80024058	16	-O2 -G0
+func_80024098	6	-O2 -G0
+func_800240B0	6	-O2 -G0
+func_800240C8	7	-O2 -G0
+func_800240E4	6	-O2 -G0
+func_800240FC	5	-O2 -G0
+func_80024110	16	-O2 -G0
+func_80024150	7	-O2 -G0
+func_8002416C	26	-O2 -G0
+func_800241D4	13	-O2 -G0
+func_80024208	34	-O2 -G0
+func_80024290	6	-O2 -G0
+func_800242A8	6	-O2 -G0
+func_800242C0	16	-O2 -G0
+func_80024300	13	-O2 -G0
+func_80024334	17	-O2 -G0
+func_80024378	6	-O2 -G0
 func_80024390	24	-O2 -G0
+func_800243F0	10	-O2 -G0
+func_80024418	26	-O2 -G0 llvm
+func_80024480	60	-O2 -G0
+func_80024570	73	-O2 -G0
+func_80024694	3	-O2 -G0
 func_800246A0	41	-O2 -G0
+func_80024744	58	-O2 -G0
+func_8002482C	187	-O2 -G0
+func_80024B18	68	-O2 -G0
+func_80024C28	225	-O2 -G0
+func_80024FAC	101	-O2 -G0
 func_80025140	7	-O2 -G0
 func_8002515C	11	-O2 -G0
+func_80025188	71	-O2 -G0 llvm
+func_800252A4	43	-O2 -G0
+func_80025350	10	-O2 -G0
 func_80025378	8	-O2 -G0
 func_80025398	27	-O2 -G0
+func_80025404	20	-O2 -G0
+func_80025454	10	-O2 -G0
+func_8002547C	2	-O2 -G0
+func_80025484	3	-O2 -G0
 func_80025490	3	-O2 -G0
+func_8002549C	44	-O2 -G0 cc=2.7.2 nomaspsx
+func_8002554C	77	-O2 -G0
+func_80025680	77	-O2 -G8
+func_800257B4	124	-O2 -G0
+func_800259A4	100	-O2 -G0
+func_80025B34	88	-O2 -G0
+func_80025C94	72	-O2 -G0
+func_80025DB4	74	-O2 -G0
+func_80025EDC	34	-O2 -G0
 func_80025F64	4	-O2 -G0
+func_80025F74	16	-O2 -G0
+func_80025FB4	19	-O2 -G0
+func_80026000	60	-O2 -G0
+func_800260F0	54	-O2 -G0
+func_800261C8	51	-O2 -G0
+func_80026294	18	-O2 -G0
+func_800262DC	18	-O2 -G0
+func_80026324	55	-O2 -G0
+func_80026400	40	-O2 -G0
+func_800264A0	544	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_800270E0	136	-O2 -G0
+func_80027300	41	-O2 -G0
 func_800273A4	16	-O2 -G0
 func_800273E4	5	-O2 -G0
 func_800273F8	4	-O2 -G0
 func_80027408	12	-O2 -G0
+func_80027438	80	-O2 -G0
+func_80027578	170	-O2 -G0
+func_80027820	47	-O2 -G0
+func_800278DC	106	-O2 -G0
+func_80027A84	71	-O2 -G0
+func_80027BA0	64	-O2 -G0
+func_80027CA0	106	-O2 -G0
+func_80027E48	23	-O2 -G0
+func_80027EA4	56	-O2 -G0
+func_80027F84	25	-O2 -G0
+func_80027FE8	29	-O2 -G0
+func_8002805C	49	-O2 -G0
+func_80028120	33	-O2 -G0
+func_800281A4	10	-O2 -G0
+func_800281CC	28	-O2 -G0
 func_800286F4	24	-O2 -G8
 func_80028754	24	-O2 -G8
+func_8002A8D4	21	-O2 -G0 cc=2.7.2 nomaspsx
+func_8002AB64	252	-O2 -G0
+func_8002AF54	29	-O2 -G0
+func_8002AFC8	21	-O2 -G0
+func_8002B01C	142	-O2 -G0
+func_8002B254	87	-O2 -G0
+func_8002B3B0	115	-O2 -G0
+func_8002B57C	118	-O2 -G0
+func_8002B754	200	-O2 -G0
+func_8002BA74	131	-O2 -G0
+func_8002C478	184	-O2 -G0
+func_8002C758	21	-O2 -G0
+func_8002C7AC	16	-O2 -G0
+func_8002C7EC	7	-O2 -G0
+func_8002C808	62	-O2 -G0 llvm
+func_8002C900	33	-O2 -G0
+func_8002C984	5	-O2 -G0
+func_8002C998	30	-O2 -G0
+func_8002CCC0	4	-O2 -G0
+func_8002CCD0	89	-O2 -G0
+func_8002CE34	71	-O2 -G0
+func_8002CF50	84	-O2 -G0
+func_8002D0A0	483	-O2 -G0
+func_8002D82C	32	-O2 -G0
 func_8002D8AC	3	-O2 -G0
+func_8002D8B8	89	-O2 -G0
+func_8002DA1C	64	-O2 -G0
+func_8002DB1C	63	-O2 -G0
+func_8002DC18	22	-O2 -G0
+func_8002DC70	37	-O2 -G0
+func_8002DD04	85	-O2 -G0
+func_8002DE58	29	-O2 -G0
+func_8002DECC	17	-O2 -G0
+func_8002DF10	12	-O2 -G0
+func_8002DF40	21	-O2 -G0
+func_8002DF94	21	-O2 -G0
+func_8002DFE8	21	-O2 -G0
+func_8002E03C	21	-O2 -G0
+func_8002E090	26	-O2 -G0
+func_8002E0F8	36	-O2 -G0
+func_8002E188	36	-O2 -G0
+func_8002E218	9	-O2 -G0
+func_8002E23C	9	-O2 -G0
+func_8002E260	9	-O2 -G0
 func_8002E284	9	-O2 -G0
 func_8002E2CC	9	-O2 -G0
 func_8002E2F0	9	-O2 -G0
 func_8002E314	9	-O2 -G0
+func_8002E338	26	-O2 -G0
+func_8002E3A0	30	-O2 -G0
+func_8002E418	15	-O2 -G0
+func_8002E454	47	-O2 -G0
+func_8002E510	14	-O2 -G0
+func_8002E548	107	-O2 -G0
+func_8002E6F4	150	-O2 -G0
+func_8002EC6C	51	-O2 -G0
+func_8002ED38	4	-O2 -G0
+func_8002ED48	55	-O2 -G0
+func_8002EE24	110	-O2 -G0 llvm
+func_8002EFDC	190	-O2 -G0
+func_8002F2D4	223	-O2 -G0 llvm
+func_8002F650	344	-O2 -G0
+func_8002FBB0	31	-O2 -G0
+func_8002FC2C	17	-O2 -G0
+func_8002FC70	20	-O2 -G0
+func_8002FCC0	76	-O2 -G0
+func_8002FDF0	5	-O2 -G0
+func_8002FE04	17	-O2 -G0
+func_8002FE48	5	-O2 -G0
+func_8002FE5C	13	-O2 -G0
+func_8002FE90	57	-O2 -G0
+func_8002FF74	130	-O2 -G0
+func_8003017C	310	-O2 -G0
+func_80030654	88	-O2 -G0
+func_800307B4	10	-O2 -G0
+func_800307DC	45	-O2 -G0
+func_80030890	25	-O2 -G0 llvm
+func_800308F4	41	-O2 -G0
+func_80030998	66	-O2 -G0 cc=2.7.2 nomaspsx
+func_80030AA0	14	-O2 -G0
+func_80030AD8	18	-O2 -G0
+func_80030B20	15	-O2 -G0
+func_80030B5C	19	-O2 -G0
+func_80030BA8	30	-O2 -G0
 func_80030C20	14	-O2 -G0
 func_80030C58	11	-O2 -G0
+func_80030C84	45	-O2 -G0
 func_80030D38	13	-O2 -G0
 func_80030D6C	4	-O2 -G0
+func_80030DA0	10	-O2 -G0
 func_80030DC8	3	-O2 -G0
+func_80030DD4	156	-O2 -G0 llvm
+func_80031044	107	-O2 -G0
+func_800311F0	115	-O2 -G0
+func_800313BC	172	-O2 -G0 llvm
+func_8003166C	614	-O2 -G0 llvm
+func_80032004	508	-O2 -G0 llvm
 func_800327F4	4	-O2 -G0
 func_80032804	4	-O2 -G0
 func_80032814	18	-O2 -G0
+func_8003285C	30	-O2 -G0
 func_800328D4	5	-O2 -G0
 func_800328E8	4	-O2 -G0
+func_800328F8	290	-O2 -G0 llvm
+func_80032D80	229	-O2 -G0
+func_80033114	139	-O2 -G0 llvm
 func_80033340	11	-O2 -G0
+func_8003336C	46	-O2 -G0 llvm
+func_80033424	22	-O2 -G0
 func_8003347C	28	-O2 -G0
+func_800334EC	23	-O2 -G0
+func_80033548	44	-O2 -G0
+func_800335F8	10	-O2 -G0
+func_80033824	144	-O2 -G0
+func_80033A64	133	-O2 -G0
+func_80033C78	98	-O2 -G0 llvm
+func_80033E00	33	-O2 -G0
+func_80033E84	74	-O2 -G0
 func_80033FAC	22	-O2 -G0
+func_80034004	16	-O2 -G0 llvm
+func_80034044	18	-O2 -G0
+func_8003408C	38	-O2 -G0
+func_80034124	39	-O2 -G0
 func_800341C0	4	-O2 -G0
+func_800341D0	13	-O2 -G0 cc=2.7.2 nomaspsx
+func_80034210	25	-O2 -G0 cc=2.7.2
 func_80034280	12	-O2 -G8
+func_800342B0	3	-O2 -G0 cc=2.7.2 nomaspsx
+func_800342C0	17	-O2 -G0 cc=2.7.2 nomaspsx
+func_80034310	47	-O2 -G0
+func_800343CC	10	-O2 -G0
 func_800343F4	6	-O2 -G0
+func_8003440C	59	-O2 -G0
 func_800344F8	7	-O2 -G0
+func_80034514	34	-O2 -G0
+func_8003459C	41	-O2 -G0
 func_80034640	4	-O2 -G0
 func_80034798	2	-O2 -G0
+func_800347A0	6	-O2 -G0
+func_800347B8	57	-O2 -G0
 func_8003489C	51	-O2 -G0
+func_80034A3C	15	-O2 -G0
+func_80034A7C	45	-O2 -G0
+func_80034B3C	15	-O2 -G0
+func_80034B7C	116	-O2 -G0
+func_80034D4C	75	-O2 -G0
+func_80034E78	294	-O2 -G0 llvm
+func_80035310	466	-O2 -G0 llvm
+func_80035A58	212	-O2 -G0
+func_80035DA8	239	-O2 -G0
+func_80036164	140	-O2 -G0
+func_80036394	8	-O2 -G0
+func_800363B4	91	-O2 -G0
 func_80036520	10	-O2 -G0
+func_80036548	10	-O2 -G0
+func_80036570	19	-O2 -G0
 func_800365BC	4	-O2 -G0
+func_800365CC	79	-O2 -G0
 func_80036708	7	-O2 -G0
+func_80036724	26	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003678C	100	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003691C	205	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_80036C50	60	-O2 -G0 -mno-split-addresses cc=2.8.1 nomaspsx sonyas
+func_80036D40	137	-O2 -G8
+func_80036F64	159	-O2 -G0 cc=2.7.2 nomaspsx sonyas
+func_800371E0	36	-O2 -G0 cc=2.7.2 nomaspsx
+func_80037270	10	-O2 -G0 cc=2.7.2 nomaspsx
 func_80037298	4	-O2 -G0
+func_800372A8	33	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003732C	156	-O2 -G8
+func_8003759C	14	-O2 -G0
+func_800375D4	53	-O2 -G0 cc=2.7.2 nomaspsx
+func_800376A8	42	-O2 -G0 cc=2.7.2 nomaspsx
+func_80037750	254	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
 func_80037B48	8	-O2 -G0
 func_80037B68	5	-O2 -G0
 func_80037B7C	8	-O2 -G0
 func_80037B9C	8	-O2 -G0
 func_80037BBC	8	-O2 -G0
 func_80037BDC	5	-O2 -G0
+func_80037BF0	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_80037C10	40	-O2 -G0 cc=2.7.2
+func_80037CB0	18	-O2 -G8
+func_80037CF8	54	-O2 -G8
+func_80037DD0	43	-O2 -G8
+func_80037E7C	71	-O2 -G8 cc=2.7.2-cdk nomaspsx
+func_80037F98	381	-O2 -G0 -mhard-float -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_80038594	60	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80038684	26	-O2 -G0 cc=2.7.2 nomaspsx
+func_800386EC	61	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
 func_800387E0	4	-O2 -G0
+func_800387F0	47	-O2 -G0 cc=2.7.2
+func_800388AC	159	-O2 -G0 cc=2.7.2 nomaspsx sonyas
+func_80038B28	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_80038B48	68	-O2 -G8
+func_80038C58	155	-O2 -G8
+func_80038EC4	56	-O2 -G8
+func_80038FA4	11	-O2 -G0 cc=2.7.2 nomaspsx
+func_80038FD4	13	-O2 -G0 -mno-split-addresses cc=2.8.1
+func_80039008	157	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_8003927C	52	-O2 -G0 -fno-rerun-cse-after-loop -fno-delayed-branch cc=2.7.2 nomaspsx
+func_8003934C	122	-O2 -G0 -fforce-addr -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_800397D4	5	-O2 -G0 cc=2.7.2 nomaspsx
+func_80039944	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_80039964	5	-O2 -G0 cc=2.7.2 nomaspsx
+func_80039984	68	-O2 -G0
+func_80039A94	138	-O2 -G0
 func_80039CBC	38	-O2 -G0
 func_80039D54	38	-O2 -G0
 func_80039DEC	27	-O2 -G0
 func_80039E58	26	-O2 -G0
+func_80039EC0	41	-O2 -G0 cc=2.7.2 nomaspsx
+func_80039F70	14	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003A030	65	-O2 -G0 llvm
+func_8003A3B0	83	-O2 -G0 cc=2.7.1 nomaspsx
+func_8003A500	20	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003A550	27	-O2 -G0 cc=2.7.2-cdk nomaspsx
+func_8003A5C0	36	-O2 -G0 cc=2.7.2
+func_8003A650	21	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003A6B0	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003A6E0	23	-O2 -G0 cc=2.7.2
+func_8003A740	23	-O2 -G8
+func_8003A7A0	58	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_8003A888	28	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003A900	223	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_8003AC80	111	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_8003AE40	177	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B110	31	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B190	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B1B0	41	-O2 -G8
+func_8003B260	29	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B2E0	382	-O2 -G0 cc=2.7.2 nomaspsx sonyas
+func_8003B8E0	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B910	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B940	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003B970	12	-O2 -G0 cc=2.7.2 nomaspsx
 func_8003B9A0	4	-O2 -G0
+func_8003BF04	5	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003BF34	63	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003C030	15	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003C06C	22	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003C0C4	27	-O2 -G8
+func_8003C15C	9	-O2 -G0
+func_8003C1AC	87	-O2 -G0
+func_8003C308	68	-O2 -G0
+func_8003C418	31	-O2 -G0
+func_8003C494	52	-O2 -G0
+func_8003C564	25	-O2 -G0
+func_8003C5C8	35	-O2 -G0 llvm
+func_8003C654	9	-O2 -G0
 func_8003C678	10	-O2 -G0
 func_8003C6A0	4	-O2 -G0
 func_8003C6B0	13	-O2 -G0
@@ -77,19 +588,100 @@ func_8003C6E4	13	-O2 -G0
 func_8003C718	4	-O2 -G0
 func_8003C728	4	-O2 -G0
 func_8003C738	4	-O2 -G0
+func_8003C758	301	-O2 -G0
+func_8003CC0C	257	-O2 -G0
+func_8003D010	441	-O2 -G0 llvm
+func_8003D6F4	54	-O2 -G0
 func_8003D7CC	10	-O2 -G0
 func_8003D7F4	34	-O2 -G0
+func_8003D87C	31	-O2 -G0
 func_8003D8F8	6	-O2 -G0
+func_8003D910	34	-O2 -G0
 func_8003D998	3	-O2 -G0
+func_8003D9A4	182	-O2 -G0
+func_8003DC7C	209	-O2 -G0
 func_8003E264	4	-O2 -G0
 func_8003E274	4	-O2 -G0
+func_8003E354	17	-O2 -G0
+func_8003E398	39	-O2 -G0
+func_8003E434	14	-O2 -G0
+func_8003E46C	62	-O2 -G0
+func_8003E56C	51	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003E63C	51	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_8003E708	31	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003E784	10	-O2 -G0 cc=2.7.2
+func_8003E7AC	50	-O2 -G0 cc=2.7.2
+func_8003E878	16	-O2 -G0
+func_8003E8B8	53	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003E998	32	-O2 -G0 cc=2.7.2
+func_8003EA28	29	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003EB58	68	-O2 -G0
+func_8003EC68	83	-O2 -G0
+func_8003EDB4	138	-O2 -G0
+func_8003EFDC	102	-O2 -G0
+func_8003F174	39	-O2 -G0
+func_8003F210	81	-O2 -G0
+func_8003F354	60	-O2 -G0
+func_8003F444	55	-O2 -G0
+func_8003F520	32	-O2 -G0
+func_8003F5A0	19	-O2 -G0
+func_8003F5EC	30	-O2 -G0
+func_8003F664	43	-O2 -G0
+func_8003F7D0	28	-O2 -G0
+func_8003F840	31	-O2 -G0
+func_8003F8BC	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003F8EC	9	-O2 -G0 cc=2.7.2 nomaspsx
 func_8003F91C	8	-O2 -G0
+func_8003F93C	8	-O2 -G0 cc=2.7.2 nomaspsx
 func_8003F95C	8	-O2 -G0
+func_8003F97C	5	-O2 -G0 cc=2.7.2 nomaspsx
 func_8003F99C	4	-O2 -G0
 func_8003F9AC	3	-O2 -G0
+func_8003F9BC	8	-O2 -G0 cc=2.7.2 nomaspsx
 func_8003F9DC	4	-O2 -G0
+func_8003F9EC	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_8003FA0C	345	-O2 -G0 -mno-split-addresses cc=2.8.1 nomaspsx sonyas
+func_80040DD0	3	-O2 -G0 cc=2.7.2 nomaspsx
+func_80040DDC	54	-O2 -G0 cc=2.7.2 nomaspsx
+func_80040EC8	160	-O2 -G0 cc=2.7.2 nomaspsx
+func_80041148	112	-O2 -G0 cc=2.7.2 nomaspsx
+func_80041308	47	-O2 -G8 cc=2.7.2-cdk nomaspsx
+func_800413C4	160	-O2 -G8
+func_80041644	33	-O2 -G8
+func_800416C8	17	-O2 -G0 cc=2.7.2 nomaspsx
+func_8004170C	41	-O2 -G0 -fno-cse-follow-jumps -fno-cse-skip-blocks cc=2.7.2 nomaspsx
+func_800417B0	22	-O2 -G8
 func_80041808	10	-O2 -G8
 func_80041830	10	-O2 -G8
+func_80041858	23	-O2 -G0 cc=2.7.2 nomaspsx
+func_800418C0	9	-O2 -G0 cc=2.7.2 nomaspsx
+func_800418F0	192	-O2 -G0 cc=2.7.1 nomaspsx
+func_80041C20	52	-O2 -G0 cc=2.7.2
+func_8004212C	28	-O2 -G0 -fforce-addr -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_8004219C	26	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80042204	199	-O2 -G0 -mno-split-addresses cc=2.8.1 nomaspsx sonyas
+func_80042520	26	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80042588	170	-O2 -G0 -mno-split-addresses cc=2.8.1 nomaspsx sonyas
+func_80042830	98	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_800429B8	17	-O2 -G0 cc=2.7.2 nomaspsx
+func_800429FC	46	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80042AB4	108	-O2 -G0 -mno-split-addresses cc=2.8.1
+func_80042C64	46	-O2 -G0 -fno-cse-follow-jumps -fno-cse-skip-blocks cc=2.7.2 nomaspsx
+func_80042D1C	107	-O2 -G0 -mno-split-addresses cc=2.8.1 nomaspsx sonyas
+func_80042EC8	151	-O2 -G0 -mmips-as cc=2.7.2-cdk nomaspsx sonyas
+func_80043124	5	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043138	71	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80043254	63	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_80043350	29	-O2 -G0 cc=2.7.2 nomaspsx
+func_800433C4	21	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043418	43	-O2 -G0 -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_800434C4	23	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043520	28	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043590	12	-O2 -G0 cc=2.7.2 nomaspsx
+func_800435C0	59	-O2 -G8
+func_800437B0	4	-O2 -G0 cc=2.7.2 nomaspsx
+func_800437C0	31	-O2 -G0 cc=2.7.2 nomaspsx
+func_8004383C	27	-O2 -G0 cc=2.7.2 nomaspsx
 func_800438A8	4	-O2 -G0
 func_800438C0	5	-O2 -G8
 func_800438D4	5	-O2 -G8
@@ -99,23 +691,56 @@ func_80043910	5	-O2 -G8
 func_80043924	5	-O2 -G8
 func_80043938	5	-O2 -G8
 func_8004394C	5	-O2 -G8
+func_80043960	119	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043B3C	66	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043C44	54	-O2 -G0 cc=2.7.2 nomaspsx
+func_80043D1C	54	-O2 -G0 cc=2.7.2 nomaspsx
 func_80043DF4	15	-O2 -G8
 func_80043E30	15	-O2 -G8
 func_80043E7C	13	-O2 -G0
+func_800441BC	244	-O2 -G0 -fforce-addr -fno-rerun-cse-after-loop cc=2.7.2 nomaspsx
+func_8004458C	429	-O2 -G0 -mhard-float -mmips-as cc=2.7.2-cdk nomaspsx sonyas
 func_80044C4C	36	-O2 -G0
+func_80044CDC	18	-O2 -G0 cc=2.7.2 nomaspsx
 func_80044D74	4	-O2 -G0
+func_80045E28	579	-O2 -G0
+func_80046734	58	-O2 -G0
+func_8004681C	97	-O2 -G0
+func_800469A0	97	-O2 -G0
+func_80046B24	69	-O2 -G0
+func_80046C38	69	-O2 -G0
+func_80046D4C	77	-O2 -G0
+func_80046E80	28	-O2 -G0
+func_80046EF0	26	-O2 -G0
 func_80046F58	2	-O2 -G0
+func_80046F60	34	-O2 -G0
+func_80046FE8	44	-O2 -G0
+func_80047098	19	-O2 -G0
 func_800470E4	6	-O2 -G0
+func_800470FC	53	-O2 -G0
+func_800471D0	12	-O2 -G0
+func_80047200	13	-O2 -G0
 func_80047234	27	-O2 -G0
 func_800472A0	10	-O2 -G0
 func_800472C8	12	-O2 -G0
 func_800472F8	3	-O2 -G0
+func_80047304	42	-O2 -G0
 func_800473AC	4	-O2 -G0
 func_800473BC	3	-O2 -G0
 func_800473C8	3	-O2 -G0
+func_800473D4	13	-O2 -G0
 func_80047408	56	-O2 -G0 llvm
 func_800474E8	4	-O2 -G0
 func_800474F8	4	-O2 -G0
 func_80047508	7	-O2 -G0
+func_80047524	22	-O2 -G0
 func_8004757C	21	-O2 -G0
+func_800475D0	15	-O2 -G0
 func_8004760C	3	-O2 -G0
+func_80047688	65	-O2 -G0
+func_8004778C	55	-O2 -G0
+func_800479E8	120	-O2 -G0 llvm
+func_80047BC8	183	-O2 -G0
+func_80047EA4	29	-O2 -G0
+func_80047F18	12	-O2 -G0
+func_80047F48	11	-O2 -G0

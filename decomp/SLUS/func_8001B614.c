@@ -1,0 +1,45 @@
+/* gfx_setup_service_scene - Prepares the screen and the 3D view for the screens before a stage, with the 3D picture confined to a window 360 by 210 dots instead of the whole screen. */
+typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
+typedef int s32; typedef unsigned int u32;
+typedef struct { s16 x, y, w, h; } RECT;
+extern s32 D_80049108;
+extern s32 D_8004910C;
+extern s32 D_80049110;
+extern s32 D_80049114;
+extern s32 D_8004911C;
+extern s32 D_8004913C;
+extern s32 D_80056BB0;
+s32 math_mul_fixed(s32, s32);
+void gfx_create_sprite_list(s32);
+void gfx_change_screen_mode(s32);
+void gfx_reset_scene_drawing(void);
+void gfx_set_up_lens(s32, s32, s32, s32, s32, s32, s32);
+void gfx_set_fog(s32, s32, void *);
+void gfx_clear_glows(void);
+s32 gfx_set_triangle_depth_offset(s32);
+void func_800101A8(s32, s32);
+void gfx_set_colour_strength(s32);
+void gfx_set_frame_interval(s32);
+void pad_set_button_repeat(s32, s32, s32);
+void gfx_set_draw_list_shortening(s8);
+void gfx_set_view_window(void *, RECT *);
+void gfx_setup_service_scene(void) {
+    RECT r;
+    gfx_create_sprite_list(0x64);
+    gfx_change_screen_mode(2);
+    gfx_reset_scene_drawing();
+    gfx_set_up_lens(D_8004911C, D_80049108, D_8004910C, D_80049110, D_80049114, 0, 0);
+    gfx_set_fog(D_80049110, D_80049114, &D_8004913C);
+    gfx_clear_glows();
+    gfx_set_triangle_depth_offset(0x20);
+    func_800101A8(math_mul_fixed(0x100000, 0x1C000), math_mul_fixed(0x40000, 0x1C000));
+    gfx_set_colour_strength(0xFF);
+    gfx_set_frame_interval(1);
+    pad_set_button_repeat(0xF0, 0x20, 0x10);
+    gfx_set_draw_list_shortening(1);
+    r.x = 0x1C;
+    r.y = 0x2F;
+    r.w = 0x168;
+    r.h = 0xD2;
+    gfx_set_view_window(&D_80056BB0, &r);
+}

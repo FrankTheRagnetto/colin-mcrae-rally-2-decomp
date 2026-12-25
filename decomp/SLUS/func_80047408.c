@@ -1,3 +1,4 @@
+/* sys_get_clock_hundredths - Tells the time passed since the clock was first asked, in hundredths of a second, by counting screen refreshes; it never runs backwards. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define NULL 0
@@ -8,9 +9,9 @@ extern s32 D_8004BC8C;
 extern s32 D_8004BC90;
 extern u32 D_8004BC94;
 extern u32 D_8004BC98;
-extern M2C_UNK func_800474E8;
+extern M2C_UNK sys_reset_clock;
 
-s32 func_80047408(void) {
+s32 sys_get_clock_hundredths(void) {
     s32 temp_s0;
     s32 temp_v1;
     u32 temp_v1_2;
@@ -22,7 +23,7 @@ s32 func_80047408(void) {
         D_8004BC94 = 0;
         D_8004BC98 = 0;
         D_8004BC88 = 1;
-        func_8003408C(&func_800474E8, 0);
+        sys_register_cleanup(&sys_reset_clock, 0);
     }
     temp_v1 = temp_s0 - D_8004BC90;
     if (temp_v1 != 0) {

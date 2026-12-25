@@ -1,0 +1,14 @@
+# program  name  path on the disc  load address (- = written in the file)
+program SLUS /SLUS_012.22 -
+program BOOT /CMR2/BOOT.OVR 8005AD9C
+program INTRO /CMR2/INTRO.OVR 8005AD9C
+program SETUP /CMR2/SETUP.OVR 8005AD9C
+program FRONTEND /CMR2/FRONTEND.OVR 8005AD9C
+program GAME /CMR2/GAME.OVR 8005AD9C
+# compilers (decompals/old-gcc 0.17): the game, then Sony's library
+gcc gcc-2.8.1-psx
+gcc gcc-2.7.2-psx
+gcc gcc-2.7.2-cdk
+gcc gcc-2.7.1
+# maspsx commit
+maspsx b2f31e9

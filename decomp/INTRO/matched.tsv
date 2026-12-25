@@ -1,3 +1,15 @@
 # name	words	flags (gcc 2.8.1 PSX + maspsx --dont-expand-li)
+func_8005AFB0	113	-O2 -G0
+func_8005B174	88	-O2 -G0
+func_8005B2D4	413	-O2 -G0 llvm
 func_8005BC98	13	-O2 -G0
+func_8005BCCC	31	-O2 -G0 cc=2.7.2
+func_8005BD48	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005BD68	9	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005BD8C	60	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005BE7C	36	-O2 -G8
 func_8005BF0C	35	-O2 -G8
+func_8005BF98	37	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005C02C	37	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005C0C0	6	-O2 -G0
+func_8005C0D8	31	-O2 -G0 cc=2.7.2 nomaspsx

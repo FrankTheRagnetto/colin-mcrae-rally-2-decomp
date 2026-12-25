@@ -83,7 +83,23 @@ def jumps_outside(w, pc):
     return not RAM[0] <= t < RAM[1]
 
 
-def text_layout(code, base=None):
+def _head_data(words, first_ret, base=None):
+    """Words of data before the first function, or 0: the stretch before the first `jr ra` is checked like the others
+    (SSS voce 563, 29/11: 0xE54 bytes of pointers and «\\Memory\\» before the code, so splat read all 0x8AF0 bytes of
+    code as raw words). The code starts at the unbroken run of valid instructions that leads to that `jr ra`."""
+    if first_ret * 4 < MIN_GAP:
+        return 0
+    bad = sum(1 for w in words[:first_ret] if not is_r3000(w))
+    if bad / first_ret < DATA_RATIO:
+        return 0
+    lo = first_ret
+    while lo > 0 and is_r3000(words[lo - 1]) and not (
+            base is not None and jumps_outside(words[lo - 1], base + (lo - 1) * 4)):
+        lo -= 1
+    return lo
+
+
+def text_layout(code, base=None, head_data=False):
     """Split the loaded part into code and data stretches: [(offset, 'asm'|'data'), ...].
     Every stretch between two function ends (`jr ra`) is checked: if too many of its
     words are impossible instructions it is data, and the code resumes at the start of
@@ -111,7 +127,8 @@ def text_layout(code, base=None):
                 hi -= 1
         if hi > lo:
             stretches.append((lo, hi))
-    out = [(0, "asm")]
+    head = _head_data(words, pos[0], base) if head_data else 0  # opt-in: on by default it would move 9 of 14 splits
+    out = [(0, "data"), (head * 4, "asm")] if head else [(0, "asm")]
     for lo, hi in stretches:
         out.append((lo * 4, "data"))
         if hi < n:
@@ -119,6 +136,43 @@ def text_layout(code, base=None):
     if out[-1][1] == "asm" and pos[-1] + 2 < n and not any(hi >= n for _, hi in stretches):
         out.append(((pos[-1] + 2) * 4, "data"))
     return out
+
+
+def hidden_starts(code, layout):
+    """Word offsets of functions with no label of their own: right after a `jr ra` and its delay slot, a word that opens
+    a stack frame (`addiu $sp, $sp, -N`) starts a new function. splat only labels what something jumps to, so a
+    function reached by pointer stayed glued to the one before it (SSS 29/11: 233 of them, e.g. 0x80014CB4, the
+    match loader). Only inside code stretches of `layout`."""
+    n = len(code) // 4
+    words = struct.unpack(f"<{n}I", code[: n * 4])
+    bounds = [o // 4 for o, _ in layout] + [n]
+    out = []
+    for (lo, kind), hi in zip(layout, bounds[1:]):
+        if kind != "asm":
+            continue
+        for i in range(lo // 4 + 2, hi):
+            if words[i - 2] == exemod.JR_RA and words[i] >> 16 == 0x27BD and words[i] & 0x8000:
+                out.append(i * 4)
+    return out
+
+
+def _starts_lines(path):
+    return [f for f in (line.split("#")[0].split() for line in _read(path).splitlines()) if f]
+
+
+def load_starts(path):
+    """Addresses from a starts file: one hex address per line (`0x` optional), `#` starts a comment. A per-game list of
+    functions the heuristics cannot see (SSS 2/12, 23 leaf functions glued after a `jr ra`, found by
+    ports/sss/tools/known_sheet.py `starts()`), so the global rules (and MMV3/CMR2) stay as they are.
+    A line `ADDR size:BYTES` is not a start (load_sizes)."""
+    return [int(f[0], 16) for f in _starts_lines(path) if len(f) == 1]
+
+
+def load_sizes(path):
+    """{address: bytes} from the lines `ADDR size:BYTES` (hex) of a starts file: a function splat cut in two because a
+    stray word elsewhere looks like a `jal` into its middle (CMR2 GAME 0x80083390, the data word 0x0C020D0C).
+    With its true size the false start becomes a plain label inside it."""
+    return {int(f[0], 16): int(f[1][5:], 16) for f in _starts_lines(path) if len(f) == 2 and f[1].startswith("size:")}
 
 
 def write_config(work, name, info, layout, symbol_file="symbol_addrs.txt"):
@@ -319,11 +373,16 @@ def asm_stats(work):
     return funcs, ins, words
 
 
-def run(exe_path, work, use_signatures=True, base=None):
+def run(exe_path, work, use_signatures=True, base=None, head_data=False, starts=(), sizes=None):
     """The whole F1 on one executable. Returns the report dict (also written
     to <work>/report.json). `base` = load address of a headerless overlay
-    (no PS-X EXE header: the whole file is loaded there)."""
+    (no PS-X EXE header: the whole file is loaded there). `starts` = extra
+    function addresses (load_starts): each gets its own label, unless a Sony
+    function or a hidden start already covers it; outside the code = SplitError.
+    `sizes` = {function address: its true size in bytes} (load_sizes)."""
+    sizes = dict(sizes or {})
     t0 = time.time()
+    listed = sorted(set(starts))  # `starts` is reused below for the Sony signature offsets
     with open(exe_path, "rb") as f:
         data = f.read()
     info = exemod.parse(data) if base is None else exemod.raw(data, base)
@@ -339,11 +398,12 @@ def run(exe_path, work, use_signatures=True, base=None):
 
     H = info["header_size"]
     code = data[H:H + info["text_size"]]
-    layout = text_layout(code, info["load_address"])
+    layout = text_layout(code, info["load_address"], head_data=head_data)
     out, patched = one_pass(work, name, info, layout, log)
     first_ok = sha1(out) == info["sha1"]
 
     sony = {}
+    hidden = []
     if use_signatures:
         _, index = psyq.load()
         txt = "".join(_read(os.path.join(r, f)) for r, _, fs in os.walk(os.path.join(work, "asm")) for f in fs if f.endswith(".s"))
@@ -362,9 +422,24 @@ def run(exe_path, work, use_signatures=True, base=None):
             seen.add(n)
             sony[base + off] = {"name": n, "library": hits[0]["library"], "size": hits[0]["size"],
                                 "versions": sorted({s.split("/")[0] for h in hits for s in h["sources"]})}
+    base = info["load_address"]
+    inside_sony = lambda a: any(b <= a < b + v["size"] for b, v in sony.items())  # a library function keeps its name
+    hidden = [base + o for o in hidden_starts(code, layout) if not inside_sony(base + o)]
+    asm_at = lambda a: any(k == "asm" and lo <= a - base < hi for (lo, k), hi in
+                           zip(layout, [o for o, _ in layout[1:]] + [len(code)]))
+    for a in listed:
+        if a % 4 or not asm_at(a):
+            raise SplitError(f"start 0x{a:08X} is not a code word of this program")
+    extra = [a for a in listed if a not in hidden and not inside_sony(a)]
+    for a in sizes:
+        if a % 4 or not asm_at(a) or inside_sony(a):
+            raise SplitError(f"size given for 0x{a:08X}, which is not a game function of this program")
+    if sony or hidden or extra or sizes:
         with open(os.path.join(work, "symbol_addrs.txt"), "w") as f:
             for addr, s in sorted(sony.items()):
                 f.write(f"{s['name']} = 0x{addr:08X}; // type:func size:0x{s['size']:X}\n")
+            for addr in sorted(set(hidden) | set(extra) | set(sizes)):
+                f.write(f"func_{addr:08X} = 0x{addr:08X}; // type:func" + (f" size:0x{sizes[addr]:X}" if addr in sizes else "") + "\n")
         out, patched = one_pass(work, name, info, layout, log)
 
     funcs, ins, words = asm_stats(work)
@@ -386,6 +461,8 @@ def run(exe_path, work, use_signatures=True, base=None):
         "identical_before_naming": first_ok,
         "functions": funcs,
         "sony_functions_named": len(sony),
+        "hidden_functions_labelled": len(hidden),
+        "listed_starts_labelled": len(extra),
         "sony_by_library": dict(sorted(libs.items(), key=lambda kv: -kv[1])),
         "psyq_versions_covering_most": sorted(versions.items(), key=lambda kv: -kv[1])[:5],
         "instructions_decoded": ins,

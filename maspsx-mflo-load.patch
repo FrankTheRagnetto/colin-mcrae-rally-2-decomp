@@ -1,0 +1,27 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -819,11 +819,23 @@
+                 skip += 1
+                 if inst == next_instruction:
+                     op, *_ = inst.strip().split()
+-                    if op in load_mnemonics:
++                    if op in load_mnemonics and (no_reorder or uses_at(inst)):
+                         # allow for $at handling later in the script
+                         skip = 0
+                         break
+ 
++                    if op in load_mnemonics:
++                        # a plain one-instruction load (lw $2,0($2), lw $5,%lo(S)($8)) covers one of the two slots
++                        # between mflo/mfhi and the next mult/div: ASPSX puts the missing nop after it
++                        # (cmr2 GAME 8005D010, 24/12/2026: it was left to the load handler, which adds none)
++                        res.extend(
++                            [
++                                inst,
++                                "nop  # DEBUG: mflo/mfhi with mult/div/rem and 1 plain load",
++                            ]
++                        )
++                        continue
++
+                     if op in ("mflo", "mfhi"):
+                         # allow for mflo/mfhi handling later on
+                         skip = 0

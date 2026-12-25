@@ -1,3 +1,4 @@
+/* car_check_gear_too_high - For manual gears, notes whether a lower gear than the present one would suit the car's speed better. (a best reading, not sure) */
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -10,8 +11,8 @@ typedef unsigned long long u64;
 typedef float f32;
 typedef double f64;
 extern void *D_800DB580;
-int func_80015140();
-void func_80093608(void)
+int math_mul_fixed();
+void car_check_gear_too_high(void)
 {
   s32 temp_s5;
   s32 temp_v0;
@@ -26,12 +27,12 @@ void func_80093608(void)
   {
     var_s3 = 0;
     var_s1 = 1;
-    temp_s5 = func_80015140(*((s32 *) (((char *) D_800DB580) + 0x758)), *((s32 *) (((char *) temp_a1) + 0x790)));
+    temp_s5 = math_mul_fixed(*((s32 *) (((char *) D_800DB580) + 0x758)), *((s32 *) (((char *) temp_a1) + 0x790)));
     do
     {
       new_var = ((char *) (D_800DB580 + (var_s1 * 4))) + 0x770;
-      temp_v0 = func_80015140(temp_s5, *((s32 *) new_var));
-      if ((var_s2 < temp_v0) && ((temp_v0 < func_80015140(*((s32 *) (((char *) D_800DB580) + 0x748)), 0xFAE1)) || (var_s1 == 6)))
+      temp_v0 = math_mul_fixed(temp_s5, *((s32 *) new_var));
+      if ((var_s2 < temp_v0) && ((temp_v0 < math_mul_fixed(*((s32 *) (((char *) D_800DB580) + 0x748)), 0xFAE1)) || (var_s1 == 6)))
       {
         var_s2 = temp_v0;
         var_s3 = var_s1;

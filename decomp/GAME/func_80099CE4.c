@@ -1,7 +1,8 @@
+/* car_reset_damage_stub - Does nothing: an empty leftover, called for each car at the end of the damage reset. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define NULL 0
 #include "m2c_macros.h"
-void func_80099CE4(void) {
+void car_reset_damage_stub(void) {
 
 }

@@ -1,3 +1,4 @@
+/* trk_forget_square_grid - Clean-up job: when the race closes, forgets the stage's grid of map squares, its scenery and its walls. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define NULL 0
@@ -15,7 +16,7 @@ extern s32 D_800584D0;
 extern s32 D_800584D4;
 extern s32 D_800584DC;
 
-s32 func_8003347C(void) {
+s32 trk_forget_square_grid(void) {
     D_80049E94 = 0;
     D_80049E98 = 0;
     D_80049E9C = 0;

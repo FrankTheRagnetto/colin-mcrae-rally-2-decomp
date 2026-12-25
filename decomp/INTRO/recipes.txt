@@ -1,0 +1,7 @@
+# extra build recipes of this program: compiler (cc=), assembler and flags
+-O2 -G0 cc=2.7.2 nomaspsx
+-O2 -G8 cc=2.7.2 nomaspsx
+-O2 -G0 cc=2.7.2
+-O2 -G8 cc=2.7.2
+-O2 -G0 cc=2.6.3
+-O2 -G0 cc=2.6.3 nomaspsx

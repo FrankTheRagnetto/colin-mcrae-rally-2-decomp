@@ -1,7 +1,34 @@
 # name	words	flags (gcc 2.8.1 PSX + maspsx --dont-expand-li)
+func_8005AF50	105	-O2 -G0 llvm
+func_8005B0F4	18	-O2 -G0
+func_8005B13C	58	-O2 -G0
+func_8005B224	60	-O2 -G0
+func_8005B314	31	-O2 -G0
+func_8005B390	8	-O2 -G0
+func_8005B3B0	8	-O2 -G0
+func_8005B3D0	8	-O2 -G0
+func_8005B3F0	8	-O2 -G0
+func_8005B410	142	-O2 -G0
 func_8005B648	58	-O2 -G0
+func_8005B730	30	-O2 -G0
 func_8005B7A8	25	-O2 -G0
 func_8005B80C	21	-O2 -G0
 func_8005B860	3	-O2 -G0
+func_8005B86C	40	-O2 -G0
+func_8005B90C	17	-O2 -G0
+func_8005B950	41	-O2 -G0
+func_8005B9F4	113	-O2 -G0
+func_8005BBB8	88	-O2 -G0
+func_8005BD18	413	-O2 -G0 llvm
+func_8005C38C	180	-O2 -G0
 func_8005C9AC	13	-O2 -G0
+func_8005C9E0	31	-O2 -G0 cc=2.7.2
+func_8005CA5C	8	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005CA7C	9	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005CAA0	60	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005CB90	36	-O2 -G8
 func_8005CC20	35	-O2 -G8
+func_8005CCAC	37	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005CD40	37	-O2 -G0 cc=2.7.2 nomaspsx
+func_8005CDD4	6	-O2 -G0
+func_8005CDEC	31	-O2 -G0 cc=2.7.2 nomaspsx

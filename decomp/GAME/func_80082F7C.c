@@ -1,0 +1,96 @@
+/* car_update_body_corners - Works out where the eight corners of the car's box are in the world, from its position and the way it is turned. */
+typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
+typedef int s32; typedef unsigned int u32;
+typedef struct { s32 x, y, z; } Vec;
+typedef struct { s32 m[3][3]; Vec t; } Frame;
+typedef struct {
+    u8 p0[0x1D8];
+    Vec v1D8;
+    u8 p1E4[0x244 - 0x1E4];
+    Vec a244[8];
+    Vec v2A4;
+    u8 p2B0[0x6F0 - 0x2B0];
+    Frame *f6F0;
+    u8 p6F4[0xAF2 - 0x6F4];
+    u8 fAF2;
+} Car;
+s32 math_mul_fixed(s32, s32);
+void car_shape_roof_corners(void);
+
+void car_update_body_corners(Car *c) {
+    Vec *p = c->a244;
+    Vec *q = &c->v2A4;
+    Frame *f = c->f6F0;
+    s32 x = c->v1D8.x;
+    s32 y = c->v1D8.y;
+    s32 z = c->v1D8.z;
+    s32 a, b, d;
+
+    a = math_mul_fixed(f->m[0][0], x);
+    b = math_mul_fixed(f->m[0][1], y);
+    d = math_mul_fixed(f->m[0][2], z);
+    p[4].x = a + b + d;
+    p[5].x = a + b - d;
+    p[6].x = b + d - a;
+    p[7].x = b - a - d;
+    a = math_mul_fixed(f->m[1][0], x);
+    b = math_mul_fixed(f->m[1][1], y);
+    d = math_mul_fixed(f->m[1][2], z);
+    p[4].y = a + b + d;
+    p[5].y = a + b - d;
+    p[6].y = b + d - a;
+    p[7].y = b - a - d;
+    a = math_mul_fixed(f->m[2][0], x);
+    b = math_mul_fixed(f->m[2][1], y);
+    d = math_mul_fixed(f->m[2][2], z);
+    p[4].z = a + b + d;
+    p[5].z = a + b - d;
+    p[6].z = b + d - a;
+    p[7].z = b - a - d;
+    p[0].x = -p[7].x;
+    p[0].y = -p[7].y;
+    p[0].z = -p[7].z;
+    p[1].x = -p[6].x;
+    p[1].y = -p[6].y;
+    p[1].z = -p[6].z;
+    p[2].x = -p[5].x;
+    p[2].y = -p[5].y;
+    p[2].z = -p[5].z;
+    p[3].x = -p[4].x;
+    p[3].y = -p[4].y;
+    p[3].z = -p[4].z;
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[1];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[2];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[3];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[4];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[5];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[6];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    p = &c->a244[7];
+    p->x += q->x;
+    p->y += q->y;
+    p->z += q->z;
+    if (c->fAF2 == 0) {
+        car_shape_roof_corners();
+    }
+}

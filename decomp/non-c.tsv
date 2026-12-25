@@ -1,0 +1,109 @@
+# The pieces that are not C, counted apart: data read as code, hand-written assembler, C around an assembler macro of Sony's SDK.
+# tools/nonc.py proves every line from the original assembly.
+# piece	words	kind (data|asm|macro)	what it is
+GAME/func_800DAB68	1	data	one zero word among the code that the game reads and writes as a variable
+GAME/func_800E37CC	1	data	one zero word among the code that the game reads and writes as a variable
+GAME/func_800E9050	1	data	one zero word among the code that the game reads and writes as a variable
+GAME/func_800EEC28	1	data	one zero word among the code that the game reads and writes as a variable
+GAME/func_800F68B4	1	data	one zero word among the code that the game reads and writes as a variable
+GAME/func_800FD9B0	1	data	one zero word among the code that the game reads and writes as a variable
+SLUS/func_80010000	1	data	three words at the start of the program used as variables by the hand-written routines after it
+SLUS/func_8001007C	32	asm	handwritten asm (addi/add trapping instructions, 4-byte frame)
+SLUS/func_800100FC	8	asm	handwritten asm (trapping add into $t0, D_80010008 += a0); not reachable from C
+SLUS/func_8001011C	15	asm	handwritten assembler (trapping sub, t0/t1)
+SLUS/func_800101EC	23	asm	handwritten assembler (trapping sub/addi, t0-t3 used first)
+SLUS/func_80010248	16	asm	hand-written assembler (trapping sub/addi)
+SLUS/func_80010938	24	asm	handwritten asm: lui+nop+ori constants, $t registers only, patches instruction words of the self-modif
+SLUS/func_80015140	7	asm	handwritten assembler (mfhi/mflo straight into t0/t1 with v0-a3 free; same block as fun
+SLUS/func_80015190	6	asm	handwritten assembler (t0 used first with v0-a3 free, bare div without the zero/overflo
+SLUS/func_800151A8	27	asm	handwritten assembler (trapping add/sub/neg, sine table lookup)
+SLUS/func_80015270	6	data	data words (0x1F800000 scratchpad address, zeros, table D_80015280) read as code
+SLUS/func_80015E48	12	asm	handwritten asm: leaf in $t0-$t3 with $v0/$v1 free, reads the renderer's D_80015280 inside the code
+SLUS/func_80015E78	16	asm	handwritten asm (identity matrix, zero loaded in t0 by addiu, constants in t0/t1)
+SLUS/func_80015F3C	18	asm	handwritten asm: zero kept in $t0 (addiu $t0,$zero,0), only $t0-$t3 used in a leaf
+SLUS/func_80019B00	19	asm	hand-written assembler memset (trapping addi)
+SLUS/func_80019B4C	20	asm	handwritten asm (trapping addi, t0 used first; inside the 0x80016000-0x8001A0C0 render
+SLUS/func_8002CC0C	8	asm	handwritten asm (ctc2)
+SLUS/func_8003C748	3	asm	handwritten asm (library SetGeomScreen: ctc2 a0,$26); not reachable from C without inline asm
+SLUS/func_80044DD8	11	asm	tail of hand-written assembler (reads v0/v1 never set, dead lui t0,0, t7-t9 used first
+SLUS/func_80044F74	13	asm	handwritten Sony library asm (copy loop in $t2/$t1 and $v0 as pointers, no C allocatio
+BOOT/func_8005C65C	212	asm	A: instructions gcc never emits
+BOOT/func_8006D9EC	1	data	no jr $ra, never called (1 read/write mentions)
+GAME/func_800F6AD8	6	data	no jr $ra, never called (11 read/write mentions)
+INTRO/func_8005B948	212	asm	A: instructions gcc never emits
+INTRO/func_8006CCB8	1	data	no jr $ra, never called (1 read/write mentions)
+SLUS/func_80010010	27	asm	B: $t used, $v1 never written
+SLUS/func_80010288	34	asm	A: instructions gcc never emits
+SLUS/func_80010310	102	asm	A: instructions gcc never emits
+SLUS/func_800104A8	44	asm	A: instructions gcc never emits
+SLUS/func_80010558	8	asm	B: $t used, $v1 never written
+SLUS/func_80010578	196	asm	A: instructions gcc never emits
+SLUS/func_80010888	44	asm	B: $t used, $v1 never written
+SLUS/func_80010998	489	asm	A: instructions gcc never emits
+SLUS/func_8001515C	13	asm	B: $t used, $v1 never written
+SLUS/func_80015214	23	asm	A: instructions gcc never emits
+SLUS/func_80015288	190	asm	A: instructions gcc never emits
+SLUS/func_80015580	79	asm	B: $t used, $v1 never written
+SLUS/func_800156BC	117	asm	A: instructions gcc never emits
+SLUS/func_80015890	90	asm	A: instructions gcc never emits
+SLUS/func_800159F8	25	asm	A: instructions gcc never emits
+SLUS/func_80015A5C	233	asm	A: instructions gcc never emits
+SLUS/func_80015E00	18	asm	A: instructions gcc never emits
+SLUS/func_80015EB8	18	data	no jr $ra, never called (1 read/write mentions)
+SLUS/func_80015F00	15	asm	A: instructions gcc never emits
+SLUS/func_80015F84	360	asm	A: instructions gcc never emits
+SLUS/func_80016524	12	asm	A: instructions gcc never emits
+SLUS/func_80016554	9	asm	A: instructions gcc never emits
+SLUS/func_80016578	50	asm	B: $t used, $v1 never written
+SLUS/func_80016640	31	asm	B: $t used, $v1 never written
+SLUS/func_800166BC	15	asm	B: $t used, $v1 never written
+SLUS/func_800166F8	28	asm	B: $t used, $v1 never written
+SLUS/func_80016768	35	asm	A: instructions gcc never emits
+SLUS/func_800167F4	24	asm	A: instructions gcc never emits
+SLUS/func_80016854	45	asm	A: instructions gcc never emits
+SLUS/func_80016908	23	asm	A: instructions gcc never emits
+SLUS/func_80016964	302	asm	A: instructions gcc never emits
+SLUS/func_80016E1C	44	asm	A: instructions gcc never emits
+SLUS/func_80016ECC	460	asm	A: instructions gcc never emits
+SLUS/func_800175FC	215	asm	A: instructions gcc never emits
+SLUS/func_80017958	170	asm	A: instructions gcc never emits
+SLUS/func_80017C00	19	asm	A: instructions gcc never emits
+SLUS/func_80017C54	66	asm	A: instructions gcc never emits
+SLUS/func_80017D5C	44	asm	A: instructions gcc never emits
+SLUS/func_80017E0C	584	asm	A: instructions gcc never emits
+SLUS/func_8001872C	223	asm	A: instructions gcc never emits
+SLUS/func_80018AA8	375	asm	A: instructions gcc never emits
+SLUS/func_80019090	358	asm	A: instructions gcc never emits
+SLUS/func_80019628	157	asm	A: instructions gcc never emits
+SLUS/func_8001989C	153	asm	A: instructions gcc never emits
+SLUS/func_80019B9C	19	asm	A: instructions gcc never emits
+SLUS/func_80019BE8	49	asm	A: instructions gcc never emits
+SLUS/func_80019CAC	15	asm	A: instructions gcc never emits
+SLUS/func_80019CE8	66	asm	A: instructions gcc never emits
+SLUS/func_80019DF0	180	asm	A: instructions gcc never emits
+SLUS/func_8002BC80	510	asm	A: instructions gcc never emits
+SLUS/func_8002CA10	127	asm	A: instructions gcc never emits
+SLUS/func_8002CC2C	37	asm	A: instructions gcc never emits
+SLUS/func_80034674	73	asm	A: instructions gcc never emits
+SLUS/func_8003EAD0	32	asm	A: instructions gcc never emits
+SLUS/func_80041FE4	3	asm	B: $t used, $v1 never written
+SLUS/func_80043E6C	3	asm	B: $t used, $v1 never written
+SLUS/func_80043EBC	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D34	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D44	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D54	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D64	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D84	3	asm	B: $t used, $v1 never written
+SLUS/func_80044D94	17	asm	A: instructions gcc never emits
+SLUS/func_80044E48	9	data	no jr $ra, never called (9 read/write mentions)
+SLUS/func_80044FB4	3	asm	B: $t used, $v1 never written
+SLUS/func_80026D20	133	macro	C with the SDK's debug-stop macro in it: one word, break 0,1 (PollHost), that no C statement gives
+SLUS/func_80026F34	107	macro	C with the SDK's debug-stop macro in it: one word, break 0,1 (PollHost), that no C statement gives
+SLUS/func_8002E94C	200	macro	C with the SDK's GTE macros in it (lwc2 / rtpt / avsz3 / swc2): coprocessor instructions no C statement gives; the C around them is clear
+SLUS/func_80033620	129	macro	C with the SDK's debug-stop macro in it: one word, break 0,1 (PollHost), that no C statement gives
+SLUS/func_8003DFC0	169	macro	C with the SDK's GTE macros in it (lwc2 / rtpt / avsz3 / swc2): coprocessor instructions no C statement gives; the C around them is clear
+SLUS/func_80041CF0	15	asm	setjmp: stores ra, gp, sp, fp, s0-s7 into the buffer
+SLUS/func_80044E04	17	asm	fragment of the Sony patch code: reads v1 (I/O base) that it never sets, jumps through the word at 0xDFFC
+SLUS/func_80044E70	37	asm	Sony library patch routine: parks ra in a global, BIOS call through t2/t1, copies the patch words
+SLUS/func_80044F04	28	asm	Sony library patch routine: parks ra in a global, BIOS call through t2/t1, copies the patch words
+SLUS/func_80047678	3	asm	BIOS stub B0:38h (addiu t2 / jr t2 / addiu t1)

@@ -1,0 +1,15 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -193,6 +193,12 @@
+     ):
+         operand = match.group(2)
+ 
++    # lw	$5,%lo(D_80049A00)($8): the address is already split by gcc, nothing goes through $at, so a load of $8
++    # right before it needs its nop like any other (cmr2 FRONTEND 8006ACC0, 24/12/2026: the store form above had
++    # this exception, the load form fell into the next rule with the operand read as «%lo»)
++    elif re.match(r"l[a-z]+\s+(\$[a-z0-9]+),\s*%lo\(([^(]+)\)\(([^)]+)\)", line):
++        return False
++
+     # lw	$2,-1000($16)
+     elif match := re.match(r"l[a-z]+\s+(\$[a-z0-9]+),\s*([^(]+)\(([^)]+)\)", line):
+         operand = match.group(2)

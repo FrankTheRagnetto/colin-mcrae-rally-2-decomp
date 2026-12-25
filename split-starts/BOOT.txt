@@ -1,0 +1,3 @@
+# functions the split cannot see on its own (one hex address per line; size: a function it would cut in two)
+8005BBB8
+8005CDD4

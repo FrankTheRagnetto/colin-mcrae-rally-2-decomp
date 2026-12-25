@@ -40,6 +40,7 @@ MENU_FREE = 0x80176CB8           # what its start routine (8008CF40) gives back:
 MENU_BUILD = 0x8008CB50          # in FRONTEND/8008C998: the call to 800897E0
 CARD, ALWAYS, NAMES_AT = 0x801FD000, 0x801FDA00, 0x801FF400     # src/always.c; the drivers' names; then the table of records (0x801FF500)
 BADGE, BADGES, DRAWING = 0x8014701C, 0x8014701C + 3536, 22064     # the badges of the cars, no longer shown: the first stays, the other 20 (3,536 bytes each) are room; the size of a drawing
+FIGURES, FIGURES_END = 0x8008C88C, 0x8008CE50      # in GAME/8008C50C: the figures of the 13 base models, one by one, and the levelling of the rivals
 ARCADE = 0x800E7330              # from here on the race program is the arcade's: a rally puts its data there (seen in memory)
 SPARE = 193068                   # first of the 150 empty sectors at the end of the data track
 
@@ -251,14 +252,23 @@ def records(d):
     lap, lat = compila.link("lap.c", 0x800F70C4 + len(corner), 0x9E8 - len(corner), ours)
     corner += lap
     panel, gat = compila.link("panel.c", 0x800B6404, 0x838, ours)
+    who, wat = compila.link("who.c", 0x80017C54, 0x6C)
+    ours["driver"] = wat["driver"]
+    panda, dat = compila.link("panda.c", FIGURES + 0x20, FIGURES_END - FIGURES - 0x20, ours)
+    service, vat = compila.link("panda_service.c", 0x80061190, 0x11C, ours)
     if any(ARCADE <= v < 0x80180000 for v in (*ours.values(), *gat.values())):
         raise SystemExit("a routine every race needs is in the arcade's memory")
     call = compila.jal
     slus, menu, race, boot = ("/SLUS_012.22", 0x80010000 - 0x800), ("/CMR2/FRONTEND.OVR", OVR_LOAD), ("/CMR2/GAME.OVR", OVR_LOAD), ("/CMR2/BOOT.OVR", OVR_LOAD)
     word = lambda v: struct.pack("<I", v)
+    words = lambda *v: struct.pack("<%dI" % len(v), *v)
+    setup = ("/CMR2/SETUP.OVR", OVR_LOAD)
+    asks_first = 0x02802021                      # move $4,$20: the base model
+    asks = words(asks_first, struct.unpack("<I", call(dat["figures"]))[0], 0, 0x0040A821, 0x00609821, 2 << 26 | (FIGURES_END & 0xFFFFFFF) >> 2, 0)
     go = lambda a: struct.pack("<II", 2 << 26 | (a & 0xFFFFFFF) >> 2, 0)
     todo = {
         slus: [(0x80010998, None, code.ljust(0x7A4, b"\0"), "a drawing routine nobody calls: our resident code"),
+               (0x80017C54, bytes(0x6C), who.ljust(0x6C, b"\0"), "27 empty instructions nobody reaches: whose car is being loaded"),
                (0x8001B29C, word(0x34A5FF00), word(0x34A50000 | CARD & 0xFFFF), "working memory ends 11.5 KB earlier: room to read the card, our code, the names, the table"),
                (0x80039B50, call(0x800261C8), call(at["music_find"]), "the music goes on from where a loading stopped it"),
                (0x80024C8C, call(0x8001BB18), call(at["picture"]), "once a picture: saving in the background"),
@@ -275,7 +285,16 @@ def records(d):
                (0x800F70C4, None, corner.ljust(0x9E8, b"\0"), "the arcade box of lap, clock and place"),
                (0x800B4DD4, call(0x800F70C4), call(cat["corner"]), "who draws it"),
                (0x800B4CD0, call(0x800B6404), call(gat["panel"]), "who draws it"),
-               (0x800E8920, call(0x80022A00), call(lat["rec_lap"]), "a lap is done")],
+               (0x800E8920, call(0x80022A00), call(lat["rec_lap"]), "a lap is done"),
+               (FIGURES - 4, word(0xAFA00024), word(0xAFA00024), "a car's figures: just before, the game empties three words (the first and the last kept below)"),
+               (FIGURES, words(0x1040014D, 0xAFA00028), words(0xAFA00028, asks_first), "the third word, then"),
+               (FIGURES + 8, None, asks[4:] + panda.ljust(FIGURES_END - FIGURES - 0x20, b"\0"), "the figures by model from our table (src/panda.c): the weight comes back in $21, four-wheel drive in $19"),
+               (0x8008BF24, call(0x800CA400), call(dat["tyres"]), "the tyres' grip, at every step of the full physics"),
+               (0x8007F9E8, call(0x8001EA1C), call(wat["loads"]), "loading a car: whose is it"),
+               (0x8007F650, call(0x80047508) + word(0), call(dat["painted"]) + word(0x02602021), "its paint is in: the second one over it")],
+        setup: [(0x80061190, None, service.ljust(0x11C, b"\0"), "a leftover nobody calls: the second paint in the service area"),
+                (0x80062BBC, call(0x80047508) + word(0), call(vat["service_read"]) + word(0x02802021), "a car has been read"),
+                (0x800628A4, call(0x8005C44C), call(vat["service_show"]), "another player's car is shown")],
         menu: [*((a, call(0x80036548), call(pat["cars_art"]), "the pictures of the page of the cars") for a in
                  (0x8006E8BC, 0x8006E8F0, 0x8006E924, 0x8006F3D0, 0x8006F404, 0x8006F438)),
                *((a, call(0x80068620), call(pat["cars_hint"]), "its last line") for a in (0x8006EB20, 0x8006F628)),
@@ -343,7 +362,7 @@ def records(d):
             d.replace(path, caratteri.menu(bytes(f)) + pages + always, more)
         else:
             d.replace(path, bytes(f))
-    print("records: always %d of %d, resident %d of %d bytes, box %d of %d, corner %d of %d, shared %d of %d, pages %d" % (len(always), NAMES_AT - ALWAYS, len(code), 0x7A4, len(panel), 0x838, len(corner), 0x9E8, len(shared), 0x1C0, len(pages)))
+    print("records: always %d of %d, resident %d of %d bytes, box %d of %d, corner %d of %d, shared %d of %d, pages %d, panda %d of %d, service %d of %d" % (len(always), NAMES_AT - ALWAYS, len(code), 0x7A4, len(panel), 0x838, len(corner), 0x9E8, len(shared), 0x1C0, len(pages), len(panda), FIGURES_END - FIGURES - 0x20, len(service), 0x11C))
 
 
 def tracks(cue):

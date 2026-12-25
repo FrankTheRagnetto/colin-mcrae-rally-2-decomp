@@ -85,7 +85,8 @@ static void by_car(Menu *m) {
         next_row(i - first);
         number(i + 1, 44, D_80091978);
         tag(c->name, 110);
-        put(1, func_8001BFD8(order[i]), 262, D_80091974);
+        for (k = 0; !same_car(k, order[i]); k++) {}      /* one name for all its colours: the first one's, as on the page of the cars */
+        put(1, func_8001BFD8(k), 262, D_80091974);
         put(1, c->automatic ? "AT" : "MT", 382, D_80091974);
         func_800264A0(D_80054B6C, "%.2d:%.2d.%.2d", t / 6000, t / 100 % 60, t % 100);
         put(3, D_80054B6C, 460, D_80091974);

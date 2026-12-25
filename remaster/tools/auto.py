@@ -49,7 +49,9 @@ BODY = PAINT | {"glass"}         # pictures that carry the body colour ("glass" 
 MODEL_RED = (165, 38, 62)        # the body red of the model: it goes into the game as it is
 # The second skin: Fiat's plain light yellow of the 1980s. A race's light is cold (grey Panda measured: service area x1.15,
 # Finland x0.60 0.84 0.93, Italy x0.55 0.64 0.71), so the files used only in races are warmer than C1.
-YELLOW, YELLOW_RACE = (244, 202, 120), (248, 192, 104)
+# The eight rallies are all short of red, so the full file carries a warmer yellow for them too (item 12); the arcade
+# tracks (the lighter files) have a warmer light: theirs is paler.
+YELLOW, YELLOW_RACE, YELLOW_ARCADE = (244, 202, 120), (255, 182, 74), (250, 198, 104)
 YELLOW_DEPTH = 0.4               # the red's painted shadows go down to 40%: on a matt light colour that is dirt, so softer
 ROOM = {"C1": 139264, "D1": 55296, "D3": 47104, "E3": 43008, "F3": 22528}    # bytes the disc has for each file
 HALF = {"sedili", "comandi", "plancia", "porta_a", "porta_p", "portellone"}  # seen only through the glass: half size
@@ -131,9 +133,9 @@ def atlas(mats, used, tex_dir, lv):
                 k = min(1.0, al.mean() / 127.5)          # being darker (the Panda's is a quarter: half the colour)
                 pal[3 * i - 3:3 * i] = [int(round(v * k)) for v in pal[3 * i - 3:3 * i]]
         clut = [0] + [ps(pal[3 * i:3 * i + 3], soft[i + 1] and lv["inside"]) for i in range(15)]
-        skin = [0] + [ps(yellow(pal[3 * i:3 * i + 3], YELLOW if lv["inside"] else YELLOW_RACE), soft[i + 1] and lv["inside"])
-                      for i in range(15)] if name in BODY else clut
-        items.append({"name": name, "idx": idx.astype(np.uint8), "clut": clut, "colours": len(im.getcolors(1 << 20)), "yellow": skin})
+        skins = [[0] + [ps(yellow(pal[3 * i:3 * i + 3], paint), soft[i + 1] and lv["inside"]) for i in range(15)]
+                 for paint in ((YELLOW, YELLOW_RACE) if lv["inside"] else (YELLOW_ARCADE,))] if name in BODY else []
+        items.append({"name": name, "idx": idx.astype(np.uint8), "clut": clut, "colours": len(im.getcolors(1 << 20)), "yellow": skins})
     items.insert(1, {"name": "#lamp", "idx": np.zeros((8, 8), np.uint8), "clut": [0] * 16, "colours": 0})
     if flats:
         idx = np.zeros((8, 8 * len(flats)), np.uint8)
@@ -179,11 +181,14 @@ def atlas(mats, used, tex_dir, lv):
         return struct.pack("<2I", 0x10, 2) + struct.pack("<I4H", 12 + w * h * 2, TX + x, TY + y, w, h) + vram[y:y + h, x:x + w].astype("<u2").tobytes()
     first = tim(0, 0, PAGE_W, ROWS)
     skin = [it for it in items if it["name"] in BODY]
-    for it in skin:
-        vram[it["at"][1], it["at"][0]:it["at"][0] + 16] = it["yellow"]
     x0, x1 = min(it["at"][0] for it in skin), max(it["at"][0] for it in skin) + 16
     y0, y1 = min(it["at"][1] for it in skin), max(it["at"][1] for it in skin) + 1
-    return items, first, tim(x0, y0, x1 - x0, y1 - y0)
+    seconds = []
+    for k in range(len(skin[0]["yellow"])):
+        for it in skin:
+            vram[it["at"][1], it["at"][0]:it["at"][0] + 16] = it["yellow"][k]
+        seconds.append(tim(x0, y0, x1 - x0, y1 - y0))
+    return items, first, seconds
 
 
 def build(cue, level="C1", scale=1):
@@ -209,7 +214,7 @@ def build(cue, level="C1", scale=1):
             for t in json.load(open(os.path.join(ROOT, "build", other["src"], "panda.json")))["tris"]:
                 if part_of(t, other):
                     used.add(t["m"])
-    items, tim, skin = atlas(mats, used, os.path.join(ROOT, "build", lv["src"], "tex"), lv)
+    items, tim, skins = atlas(mats, used, os.path.join(ROOT, "build", lv["src"], "tex"), lv)
     slots = [0] * 7 + [1, 1] + [2] * 4 + [3] * 4 + [4] * 4 + list(range(5, len(items)))   # item of each paint number
     by_img = {it["name"]: (slots.index(n), it) for n, it in enumerate(items)}
     flat = next((it for it in items if it["name"] == "#flat"), None)
@@ -325,8 +330,9 @@ def build(cue, level="C1", scale=1):
     model = head + texs + b"".join(nodes) + mesh_bytes + blobB + blobA
     out = list(donor)                          # car data, inside view and its paint stay the Mini's (lighter files: none)
     out[1], out[2], out[4], out[5] = model, b"", b"", tim
-    out += [b""] * (11 - len(out)) + [skin]    # item 11 in all five (the game's lighter files stop at 7 items, the four
-                                               # small pictures left out): the yellow colour tables, to load over item 5's
+    out += [b""] * (11 - len(out)) + skins     # item 11 in all five (the game's lighter files stop at 7 items, the four
+                                               # small pictures left out): the yellow colour tables, to load over item 5's;
+                                               # in C1 item 12 too: the ones for a race
     data = b"".join(struct.pack("<I", len(b)) + b for b in out)
     if scale == 1 and len(data) > ROOM[level]:
         raise SystemExit("PANDA_%s: %d bytes, the disc has room for %d" % (level, len(data), ROOM[level]))
@@ -335,7 +341,7 @@ def build(cue, level="C1", scale=1):
     open(os.path.join(ROOT, "build/auto", name), "wb").write(data)
     report["total triangles"] = sum(v["triangles"] for v in report.values())
     report["file bytes"] = len(data)
-    report["yellow skin (x, y, w, h)"] = struct.unpack_from("<4H", skin, 12)
+    report["yellow skin (x, y, w, h)"] = struct.unpack_from("<4H", skins[0], 12)
     report["pictures"] = {it["name"]: {"colours before": it["colours"], "size": list(it["idx"].shape[::-1])} for it in items}
     report["wheel centres (m)"] = {p: [round(float(x), 3) for x in centre[p]] for p in centre}
     json.dump(report, open(os.path.join(ROOT, "build/auto/report-%s.json" % level), "w"), indent=1)

@@ -38,7 +38,8 @@ There's no "add a car" button yet. The Panda is the only car we've put in, and t
 
 - The game has room for 21 cars and no more: a new one takes the place of another car's paint. The Panda took the third
   paint of the Lancia Integrale.
-- It drives like one of the game's own cars. Today the Panda drives like the Mini.
+- It starts from one of the game's own cars. The Panda has the size of the Mini, the engine and weight of the Peugeot 205, and
+  a grip of its own (`remaster/src/panda.c`: GRAB, MOST and CALM are the knobs).
 - The Panda is about 1,000 triangles up close; each picture on it has at most 16 colours. The game accepts at most
   341 corners in one piece, and nothing finer than 3 cm shows.
 

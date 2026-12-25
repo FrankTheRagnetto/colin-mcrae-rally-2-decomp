@@ -28,7 +28,8 @@ checks that the bytes there are the ones it expects.
 ## Where the Panda sits
 Car 14 of the 21 (counted from 0), the third paint of the Lancia Integrale (file `CARS3/IA2C1.BFL`): that paint is what is
 lost. The game cannot take a 22nd car without rebuilding its menu (a page holds 21 lines, nothing checks a 22nd). `disco.py` also:
-- makes car 14 drive, sound and be measured like base model 8, the Mini (one number in SLUS, table D_80049160);
+- gives car 14 the size and sound of base model 8, the Mini (one number in SLUS, table D_80049160); engine, weight, four
+  driven wheels and grip are its own (`src/panda.c`);
 - opens it to every player from the first day (one instruction in SLUS/8001D5A8);
 - names it "Fiat Panda" in three languages, in the race's texts and in the menus';
 - fills the arcade grid of a car that drives like the Mini with six of the player's own car, not six Minis (one
@@ -136,10 +137,13 @@ Seen on the real disc in an emulator: the Panda in the car page, the service are
 race of six Pandas (28-30 a second at the crowded start; the original disc does 27-30), two players in both screen layouts (28-30).
 Triangles: 1,012 alone on screen (the game's own cars have 690-740), 411 in arcade, 178 as a rival, 128 far away.
 
+How it drives, same computer driver, Italy: a lap in 87.8 s against 89.3 of the Peugeot 205 (92.0 with the 205's engine alone), slide
+angle 13 degrees against 29. More tyre grip did not do it: with a wheel that spins, the game's sum (GAME/80085328) looks only at the
+ratio of the two slips. So at every step an eighth of the car's sideways speed goes (at most 1.6 m/s), and an eighth of the turning
+the tyres gave it: one without the other spins. Free with the handbrake, in the air, rolling. The other cars drive as before.
+The yellow paint is colour tables only: item 11 of the car's file, and in the full file item 12, warmer, for a rally's cold light.
+
 Still open:
-- the Panda drives like the Mini. The bars and figures of the car page already show those of the Peugeot 205 Turbo 16, the car
-  it is meant to match;
-- the yellow Panda is seen only in the car page: in the service area and in races it is still red;
 - still the Mini's: the words in the service area and the view from inside;
 - left out: steering wheel and gear lever (finer than 3.1 cm), the lamps that light up (they would go in piece 14, with paints 7
   and 8), mud on the bodywork (item 4 is empty);

@@ -41,8 +41,9 @@ no zero byte in between: a name change moves only the lines of its own run (`lin
 ## A car file (`tools/bfl.py`, `tools/auto.py`)
 A pack of items, each with its length in front: 0 car data (lamps, aerial, on-car cameras, inside-view measures), 1 the 3D
 model, 3 the inside-view model, 4 mud areas, 5 and 6 the paint (raw picture memory at 640,0 and 768,0), 7-10 four small
-pictures. Ours has one more, 11: the colour tables of the yellow Panda, to load over item 5's. Each car has 5 files: C1 (alone
-on screen, service area), D1 (two players), D3 (arcade), E3 (rivals), F3 (far away), with less and less detail.
+pictures. Ours has one more, 11: the colour tables of the yellow Panda, to load over item 5's; C1 also has 12, the same for a
+rally's light. Each car has 5 files: C1 (alone on screen, service area), D1 (two players), D3 (arcade), E3 (rivals), F3 (far
+away), with less and less detail.
 
 The model, in this order:
 - header, 0x18 bytes: counts and two sizes;
@@ -114,6 +115,9 @@ and day, and counts laps from now on. Arcade, Records has Drivers, Cars and Maps
 | `panel.c` | GAME/800B6404, the box of times | 0x838 bytes |
 | `shared.c` | GAME/800CB964, a leftover nobody calls | 0x1C0 bytes |
 | `corner.c`, then `lap.c` | GAME/800F70C4, the arcade box | 0x9E8 bytes together, arcade only |
+| `panda.c` | GAME/8008C8AC, inside the routine that gives a car its figures (8008C50C) | 0x5A4 bytes, races only |
+| `who.c` | SLUS/80017C54, 27 empty instructions | 0x6C bytes, in memory all the time |
+| `panda_service.c` | SETUP/80061190, a leftover nobody calls | 0x11C bytes, service area only |
 
 The game's working memory now ends at 0x801FD000 (11.5 KB earlier): from there our code reads the card.
 

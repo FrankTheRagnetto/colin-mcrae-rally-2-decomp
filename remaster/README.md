@@ -1,9 +1,9 @@
 # Colin McRae Rally 2.0, our version
 
-The PlayStation rally game with our own things in it: the Fiat Panda as a car, a new car page, records for every car,
-drivers with real names, a cleaner race screen. It comes out as a disc that plays in a PS1 emulator. It lives on the
-branch `our-version` of [this repo](https://github.com/FrankTheRagnetto/colin-mcrae-rally-2-decomp), next to the
-decompiled game it is built on.
+The PlayStation rally game with our own things in it: the Fiat Panda as a car, a new car page that changes car at
+once, records for every car, drivers with real names, a cleaner race screen, and straight to the menu when you switch
+it on. It comes out as a disc that plays in a PS1 emulator. It lives on the branch `our-version` of [this
+repo](https://github.com/FrankTheRagnetto/colin-mcrae-rally-2-decomp), next to the decompiled game it is built on.
 
 **No files of the game in here.** You build it from your own disc (USA version, SLUS-01222). The disc that
 comes out contains the original game: never share it, never upload it, never add it to this repo.
@@ -32,6 +32,18 @@ issue with what it printed.
 Open `remaster/build/disco/Colin McRae Rally 2.0 - our version.cue` in a PS1 emulator (we use the PCSX ReARMed core).
 Records save themselves on the memory card. A moment saved in the emulator with an older disc freezes on a new one:
 start from the menu.
+
+**The sharp look.** The disc is the same; the emulator draws it finer. These are the options we play with, on a Raspberry Pi 4 (PCSX ReARMed
+core, the `.opt` file of the game):
+
+```
+pcsx_rearmed_neon_enhancement_enable = "enabled"
+pcsx_rearmed_dithering = "disabled"
+pcsx_rearmed_rgb32_output = "enabled"
+pcsx_rearmed_psxclock = "80"
+```
+
+The first doubles the definition, the last keeps a race with six cars smooth. On other devices we haven't tried them.
 
 ## Add your own car: what's true today
 There's no "add a car" button yet. The Panda is the only car we've put in, and the scripts are made for its model.

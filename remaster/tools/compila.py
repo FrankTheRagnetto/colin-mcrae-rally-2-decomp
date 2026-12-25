@@ -55,11 +55,12 @@ def check(code, base, size, name):
         raise SystemExit("\n".join(bad))
 
 
-def link(source, base, room, given=None):
-    """-> (bytes to put at `base`, {name: address}); stops if they are more than `room`"""
+def link(source, base, room, given=None, fast=False):
+    """fast = as quick as it can be instead of as small
+    -> (bytes to put at `base`, {name: address}); stops if they are more than `room`"""
     with tempfile.TemporaryDirectory() as d:
         obj = os.path.join(d, "o.o")
-        subprocess.run([os.environ.get("CLANG", "clang"), *FLAGS, "-c", os.path.join(ROOT, "src", source), "-o", obj], check=True)
+        subprocess.run([os.environ.get("CLANG", "clang"), *[("-O2" if fast and f == "-Oz" else f) for f in FLAGS], "-c", os.path.join(ROOT, "src", source), "-o", obj], check=True)
         e = open(obj, "rb").read()
     shoff, = struct.unpack_from("<I", e, 0x20)
     n, names = struct.unpack_from("<HH", e, 0x30)

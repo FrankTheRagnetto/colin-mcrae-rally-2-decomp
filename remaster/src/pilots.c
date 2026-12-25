@@ -67,15 +67,73 @@ static void fill(Menu *m) {
     }
     if (m->at > people) m->at = people;
 }
+
+/* The drivers' files are read as soon as the page is open, in the background, the bright one first: choosing takes no time.
+ * They are read again at every opening, and after any of them is written: a copy never stands in for a newer card. */
+#define BOOK_SIZE 0x680
+static u8 *books, book_is[15], book_file[24];        /* 0 to read, 1 here, 2 cannot be read */
+static s8 book_at = -1;
+static s32 books_gone(void) {
+    if (book_at >= 0) flush();
+    func_80027300(books);
+    books = 0; book_at = -1; reading = 0;
+    return 1;
+}
+static void books_again(void) {
+    s32 i;
+    if (book_at >= 0) flush();
+    for (i = 0; i < 15; i++) book_is[i] = 0;
+    book_at = -1; reading = 0; books_old = 0;
+}
+static void books_on(void) {                 /* at every picture */
+    s32 i;
+    if (!books) return;
+    if (books_old) books_again();
+    if (book_at >= 0) {
+        if (reading == 1) return;
+        book_is[book_at] = reading == 2 ? 1 : 2;
+        book_at = -1; reading = 0;
+    }
+    i = D_800A01AC.at;
+    if (i >= people || book_is[i]) for (i = 0; i < people && book_is[i]; i++) ;
+    if (i >= people) {
+        if (!book_is[14]) { book_is[14] = 1; D_8004925D = 1; }       /* memory and card brought together: a saved moment may have woken up here */
+        return;
+    }
+    file_name(book_file, &D_8004FC94[0][i]);
+    book_at = i;
+    reading_file = book_file; reading_to = books + i * BOOK_SIZE; reading = 1;
+}
+static s32 book_read(const u8 *file, void *to, s32 size) {
+    u8 name[24];
+    s32 i, k;
+    if (!books || size != 0x64C) return 0;
+    for (i = 0; i < people && i < 14; i++) {
+        file_name(name, &D_8004FC94[0][i]);
+        for (k = 0; name[k] && name[k] == file[k]; k++) ;
+        if (name[k] != file[k]) continue;
+        if (book_at == i) flush();
+        books_on();
+        if (book_is[i] != 1) return 0;
+        func_80019B4C(to, books + i * BOOK_SIZE, size);
+        return 1;
+    }
+    return 0;
+}
+static void open_books(void) {
+    if (!books) { func_8003408C(books_gone, 0); books = func_80026D20(14 * BOOK_SIZE); }
+    books_again();
+}
+
 static void open_choice(Menu *m, u8 back) {
     s8 at = m->at;
     func_80080CC0(m, back);
     m->at = at;
     fill(m);
-    D_8004925D = 1;                          /* memory and card brought together: a saved moment may have woken up here */
+    open_books();
     while (m->at < people && func_80064554(0, m->at)) m->at++;       /* the second player starts from a driver nobody took */
 }
-static void open_manage(Menu *m, u8 back) { s8 at = m->at; func_800828C4(m, back); m->at = at; fill(m); }
+static void open_manage(Menu *m, u8 back) { s8 at = m->at; func_800828C4(m, back); m->at = at; fill(m); open_books(); }
 
 static void *next_page(void) {               /* after the driver: the cars, or what this kind of race has */
     switch (func_8001CAE0()) {
@@ -305,6 +363,7 @@ static void rec_back(void) {
 
 /* ---- the game's memory card windows, now silent ---- */
 u8 load_file(const void *file, s32 card, void *to, s32 at, s32 size, s32 pad, s32 (*good)(void *), const void *text) {
+    if (book_read(file, to, size)) return !good || good(to);
     flush();
     return func_8003F210(file, 0, to, at, size) == 0 && (!good || good(to));
 }

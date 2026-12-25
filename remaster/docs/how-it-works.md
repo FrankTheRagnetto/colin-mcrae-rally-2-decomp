@@ -15,14 +15,15 @@ a function of that program: its C is in `decomp/GAME/`, its name in `decomp/name
 | `tools/panda_esporta.py`, inside Blender, five times | the model as plain data, whole and four times lighter | `build/panda*/` |
 | `tools/auto.py <disc.cue>` | the car's five files, in the game's format | `build/auto/PANDA_*.BFL`, `report-*.json` |
 | `tools/disegno.py` | the two technical drawings of the car page | `build/panda/{front,rear}.tim`, `.png` |
-| `tools/disco.py <disc.cue>` | compiles `src/`, changes the programs, writes the disc | `build/disco/` |
+| `tools/disco.py <disc.cue>` | packs the cars of the car page, compiles `src/`, changes the programs, writes the disc | `build/disco/` |
 
-Other tools: `tools/caratteri.py` (letters), `tools/contagiri.py` (rev counters) and `tools/compila.py` (our C, compiled and
-linked) are used by `disco.py`. `tools/disegno.py --check` lays the drawings over the model. `tools/unisci.py` joins two memory
+Other tools: `tools/caratteri.py` (letters), `tools/contagiri.py` (rev counters), `tools/pagina.py` (the packed cars) and
+`tools/compila.py` (our C, compiled and linked) are used by `disco.py`. `tools/ordine.py <disc.cue>` works out which piece of the Panda is
+drawn over which, about five minutes: only when the model changes, after a build. Its answer is kept in `tools/ordine.json`, then build again. `tools/disegno.py --check` lays the drawings over the model. `tools/unisci.py` joins two memory
 cards. `python3 remaster/tools/bfl.py <file>` lists what is in a car file, `tim.py` the pictures in it.
 
-The disc's layout never moves: a new file must fit the sectors the old one had. The one exception is INTRO.OVR, moved to
-the empty sectors at the end of the data track, so that the menu program before it can grow. Before it changes anything, `disco.py`
+The disc's layout never moves: a new file must fit the sectors the old one had. Two exceptions: INTRO.OVR and BOOT.OVR go to
+the empty sectors at the end of the data track, so that the menu program between them can grow; it now starts where BOOT.OVR was. Before it changes anything, `disco.py`
 checks that the bytes there are the ones it expects.
 
 ## Where the Panda sits
@@ -74,7 +75,12 @@ Rules found in the game's code (GAME/8005E560, GAME/80094DB4, SLUS/8003166C) and
 
 ## The page of the cars (`src/cars.c`, part of `pages.c`)
 One line a car; up and down change its colour, and the real model turns in front of its technical drawing.
-- The menus already draw an empty 3D scene at every picture. The car's own C1 file is read from the disc and put in it.
+- The menus already draw an empty 3D scene at every picture. The car goes in it.
+- **Nothing is read from the disc while cars change.** The game kept two drawings a car in the menu program, 618 KB. Packed they are 92 KB,
+  and in the room left `tools/pagina.py` puts the full model and paint of every car and colour, read from your disc's C1 files. A second colour
+  is kept as what differs from the first.
+- `src/unpack.c` opens them (RFC 1951, the usual deflate, without "stored" blocks). It is a job on a stack of its own that hands the
+  console back to the menu after so many screen lines. Two cars are kept ready: the one on screen and the one the next press will most likely ask for.
 - Cars that are one car in several colours, by the game's own data: 0-3 the Focus, 4-7 the Lancer, 12-13 the Integrale.
   Records of all colours count together (`rec_best()` in `always.c`, `src/skins.h`).
 - The game's stack is the 1 KB of fast memory at 0x1F800000. A whole car on a stand goes too deep for it and the game stops:
@@ -83,7 +89,7 @@ One line a car; up and down change its colour, and the real model turns in front
   number is taken as an ADDRESS and breaks memory.
 - Shiny paint uses a picture that is there only in a race: in the menus `func_8004760C(0)` turns it off, or the body takes the
   colour of the background.
-- The menus' music comes from the disc, and every file read stops it: `music_start` in `always.c` starts it again where it was.
+- The menus' music comes from the disc, and every file read stops it. That is why the cars are in memory.
 - Free picture memory in the menus: x 768-1023, y 256-511.
 
 ## Records car by car
@@ -104,7 +110,18 @@ and day, and counts laps from now on. Arcade, Records has Drivers, Cars and Maps
 - **Saving.** `saver()` in `src/always.c` runs once a picture and writes in small pieces, without stopping the race: options, records
   and drivers, whoever changed them. Before writing the settings it reads the card and keeps the best of the two (`take()`). Not joined:
   the championship tables, and the trophies in a driver's file. When the game wants the card, it waits for our writing to end (`card_free`).
-- **Page.** `src/pilots.c` is one page for choosing who drives and for Drivers in the main menu.
+- **Page.** `src/pilots.c` is one page for choosing who drives and for Drivers in the main menu. The drivers' files are read in the background
+  as soon as it opens (`books_on()`), and again after any of them is written, so choosing a driver doesn't stop the game.
+
+## From power-on to the menus (`tools/disco.py`)
+- The two films at power-on are skipped, with the black after them, and the title picture no longer stands still for five seconds.
+- At every power-on the game walked all the folders of the disc to write its own list of files. `index()` writes that list on the disc, ready.
+  It holds the place and length of every file, so it is made last.
+
+## Which piece is drawn on top
+The console has no true depth. The game sorts a car's triangles by their middle distance, in steps of 29 cm; within one step, the triangle
+written first in the file ends up on top. So `auto.py` writes the triangles in the order `tools/ordine.py` found, and some small ones go to piece 8, which is
+drawn nearer. If you change the model and not the order, the build stops or pieces show through.
 
 ## Where our code sits
 | file | place | room |
@@ -112,6 +129,7 @@ and day, and counts laps from now on. Arcade, Records has Drivers, Cars and Maps
 | `resident.c` | SLUS/80010998, a drawing routine nobody calls | 0x7A4 bytes, in memory all the time |
 | `always.c` | 0x801FDA00, brought by the menus | up to 0x801FF400, in memory from the first menu on |
 | `pages.c` + `cars.c`, `pilots.c` | 0x80176CB8, after the menu program | 0x7000 bytes, menus only |
+| `unpack.c`, then the packed cars | FRONTEND/800BAF3C, where the drawings and badges of the cars were | up to 0x801591DC; what doesn't fit goes on after the pages |
 | `panel.c` | GAME/800B6404, the box of times | 0x838 bytes |
 | `shared.c` | GAME/800CB964, a leftover nobody calls | 0x1C0 bytes |
 | `corner.c`, then `lap.c` | GAME/800F70C4, the arcade box | 0x9E8 bytes together, arcade only |
@@ -119,7 +137,8 @@ and day, and counts laps from now on. Arcade, Records has Drivers, Cars and Maps
 | `who.c` | SLUS/80017C54, 27 empty instructions | 0x6C bytes, in memory all the time |
 | `panda_service.c` | SETUP/80061190, a leftover nobody calls | 0x11C bytes, service area only |
 
-The game's working memory now ends at 0x801FD000 (11.5 KB earlier): from there our code reads the card.
+The game's working memory now ends at 0x801FD000 (11.5 KB earlier, `memory()` in `resident.c`): from there our code reads the card. The half word at
+8001B29C reads F500 on purpose: it's how a player can recognise this disc and give it the day.
 
 `compila.py` stops the build if a piece is too long, or if the code would go wrong on the real console: a loaded value used at
 once, a multiplication too soon after a result. A newer or older clang can make slightly longer code; we use clang 23.
@@ -139,6 +158,8 @@ once, a multiplication too soon after a result. A newer or older clang can make 
 ## State
 Seen on the real disc in an emulator: the Panda in the car page, the service area, a rally stage (30 pictures a second), an arcade
 race of six Pandas (28-30 a second at the crowded start; the original disc does 27-30), two players in both screen layouts (28-30).
+On a Raspberry Pi 4 with the sharp picture of the README: 11 seconds from start to menu (the emulator's own start included), a change of
+car holds the game for 50 ms at most and the music never stops, six Pandas run at 31 pictures a second.
 Triangles: 1,012 alone on screen (the game's own cars have 690-740), 411 in arcade, 178 as a rival, 128 far away.
 
 How it drives, same computer driver, Italy: a lap in 87.8 s against 89.3 of the Peugeot 205 (92.0 with the 205's engine alone), slide
@@ -151,6 +172,6 @@ Still open:
 - still the Mini's: the words in the service area and the view from inside;
 - left out: steering wheel and gear lever (finer than 3.1 cm), the lamps that light up (they would go in piece 14, with paints 7
   and 8), mud on the bodywork (item 4 is empty);
-- never seen: the knock-out table and the championship standings with the new letters; the menus' music starting again has never
-  been listened to;
+- never seen: the knock-out table and the championship standings with the new letters; the intro film, which should still start when the
+  main menu is left alone;
 - never measured: speed on a real console.

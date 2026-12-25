@@ -3,7 +3,7 @@
 driver, gearbox and day), the higher count of laps, every name, the rally stages with their split times, the drivers' files the first
 card does not have (of a driver on both, the first card's file stays: the game brings his best laps back from the table).
 
-    python3 tools/unisci.py <first.srm> <second.srm> <out.srm>          the two are only read; a card without our table is fine
+    python3 remaster/tools/unisci.py <first.srm> <second.srm> <out.srm>          the two are only read; a card without our table is fine
 """
 import struct, sys
 BLOCK, STAGES, SPLITS, TABLE = 0x200, 0x728, 0x9E8, 0x1600

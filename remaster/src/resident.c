@@ -53,6 +53,12 @@ u32 names_sum(const Names *n) {
     return s;
 }
 
+/* Where the game says how much working memory there is. The order just after the call (8001B29C) keeps the number F500, which nobody
+ * uses any more: it is how whoever starts the game (our own player does) knows this disc and gives it the day.
+ * It was the real end of memory once; when that moved, no lap had a date any more. */
+void func_80027408(void *from, u32 end);
+void memory(void *from) { func_80027408(from, 0x801FD000); }
+
 u32 today(u32 t) { return (t & 0xFFFF) + (t >> 16) == 0xFFFF ? t : 0; }
 
 void rec_defaults(void *records) { empty(); func_80019B00(NAMES, 0, sizeof(Names)); func_8001C5A8(records); }
@@ -77,7 +83,7 @@ void rec_read(void *to, s32 at, s32 size) {
 
 /* The menus: their program throws its pictures away once they are in picture memory; our pages (src/pages.c) travel
  * at the end of its file and move to the first address that becomes free. */
-extern u8 pages_from[], pages_size[], always_at[], always_size[], hook_text[], hook_width[], hook_print[], real_copy[];
+extern u8 pages_from[], pages_size[], more_size[], always_at[], always_size[], hook_text[], hook_width[], hook_print[], real_copy[];
 #define JUMP(from, to) (*(u32 *)(from) = 2 << 26 | ((u32)(to) & 0xFFFFFFF) >> 2, ((u32 *)(from))[1] = 0)
 u8 *menu_start(void) {
     u8 *free = func_8008CF40();
@@ -88,19 +94,16 @@ u8 *menu_start(void) {
         func_80019B00(NAMES, 0, sizeof(Names));
         RECS->today = now;
     }
-    func_80019B4C(free, pages_from, (s32)pages_size);
-    func_80019B4C(always_at, pages_from + (s32)pages_size, (s32)always_size);
+    func_80019B4C(always_at, pages_from + (s32)pages_size + (s32)more_size, (s32)always_size);     /* first: the others may land on it */
+    func_80019B4C(free, pages_from, (s32)pages_size + (s32)more_size);       /* the pages, and the packed cars that found no room */
     JUMP(0x80019DF0, hook_text);             /* writing a text, */
     JUMP(0x80019CAC, hook_width);            /* measuring it, */
     JUMP(0x800264A0, hook_print);            /* putting it together */
     JUMP(0x800342C0, real_copy);             /* and copying it: see real() */
     always_on = 1;
     EnterCriticalSection(); FlushCache(); ExitCriticalSection();
-    return free + (s32)pages_size;
+    return free + (s32)pages_size + (s32)more_size;
 }
-
-void music_start(File *); void func_800261C8(const u8 *, File *);
-void music_find(const u8 *name, File *f) { func_800261C8(name, f); if (always_on) music_start(f); }
 
 void func_8001BB18(void);
 void picture(void) {                         /* once a picture, in every program */

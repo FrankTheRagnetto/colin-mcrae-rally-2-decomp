@@ -21,6 +21,9 @@ s32 func_80067FD0(s32, s32, void *, s32, const u8 *);
 void *func_80085354(void); void func_80066CE4(void *, s32); void func_80068620(const void *, s32);
 u8 *func_8001BFD8(s32);
 void func_80047304(s32);                     /* a menu sound */
+void *func_80026D20(s32); s32 func_80027300(void *);         /* a piece of the working memory; given back */
+void func_8003408C(void *, s32);             /* a job for when the menus close */
+void func_80019B4C(void *to, const void *from, s32 size);
 #define TOP 0x5A
 #define STEP 0x19
 #define ROWS 11

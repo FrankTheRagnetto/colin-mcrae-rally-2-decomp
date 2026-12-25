@@ -10,7 +10,7 @@ or nothing is written. Your disc is only read. The one that comes out holds the 
 """
 import os, re, shutil, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import caratteri, compila, contagiri
+import caratteri, compila, contagiri, pagina
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Colin McRae Rally 2.0 - our version"
 OUT = os.path.join(ROOT, "build/disco")
@@ -39,7 +39,8 @@ MENU_END = 0x80188008            # the first address after the menu program's fi
 MENU_FREE = 0x80176CB8           # what its start routine (8008CF40) gives back: free from there on, once the pictures are in
 MENU_BUILD = 0x8008CB50          # in FRONTEND/8008C998: the call to 800897E0
 CARD, ALWAYS, NAMES_AT = 0x801FD000, 0x801FDA00, 0x801FF400     # src/always.c; the drivers' names; then the table of records (0x801FF500)
-BADGE, BADGES, DRAWING = 0x8014701C, 0x8014701C + 3536, 22064     # the badges of the cars, no longer shown: the first stays, the other 20 (3,536 bytes each) are room; the size of a drawing
+DRAWN, DRAWN_END, DRAWING = 0x800BAF3C, 0x801591DC, 22064     # the drawings and the badges of the cars, as they were: now the packed cars (tools/pagina.py); the size of a drawing
+FRONTS, REARS, BADGES = 0x80159260, 0x8015922C, 0x80159294     # the game's tables of their addresses: replaced below by three empty pictures
 FIGURES, FIGURES_END = 0x8008C88C, 0x8008CE50      # in GAME/8008C50C: the figures of the 13 base models, one by one, and the levelling of the rivals
 ARCADE = 0x800E7330              # from here on the race program is the arcade's: a rally puts its data there (seen in memory)
 SPARE = 193068                   # first of the 150 empty sectors at the end of the data track
@@ -167,9 +168,61 @@ class Writer:
         self.put(dlba, bytes(d))
         return n
 
+    def begin(self, path, lba):
+        """the file starts at another sector (its content is written after, by replace)"""
+        dlba, do = self.find(path)[2:]
+        b = bytearray(self.data(dlba))
+        b[do + 2:do + 10] = struct.pack("<I", lba) + struct.pack(">I", lba)
+        self.put(dlba, bytes(b))
+
     def read(self, path):
         lba, size = self.find(path)[:2]
         return b"".join(self.data(lba + i) for i in range((size + DATA - 1) // DATA))[:size]
+
+
+INDEX, INDEX_END, INDEXED = 0x8001A0C0, 0x8001AE6C, 0x80049148     # in SLUS: the game's list of the disc's files, and its "folder read" marks
+
+
+def index(d):
+    """The list of the disc's files, ready: at every power-on the game walked the disc's folders to write it, one trip
+    of the head a folder (2.8 s). Same words as its own routines (SLUS/80033A64, 80033824, 80033620): a file is its size
+    and its sector, each with one byte made from its whole name."""
+    base = 0x80010000 - 0x800
+    f = bytearray(d.read("/SLUS_012.22"))
+    key = f[0x80049150 - base:0x80049158 - base]
+    rows, seen = [], set()
+
+    def folder(path, lba, size):
+        for i in range((size + DATA - 1) // DATA):
+            sec, o = d.data(lba + i), 0
+            while o < DATA and sec[o]:
+                name = sec[o + 33:o + 33 + sec[o + 32]]
+                at, n = struct.unpack_from("<I", sec, o + 2)[0], struct.unpack_from("<I", sec, o + 10)[0]
+                if len(name) > 1 and sec[o + 25] & 2:
+                    folder(path + b"\\" + name, at, n)
+                elif len(name) > 1 and path:
+                    full = path + b"\\" + name + b"\0"
+                    x, total = ~(len(full) - 1) & 0xFF, len(full) - 1
+                    for k in range(len(full) - 1):
+                        a = full[k] * key[k % 8]
+                        x ^= a + full[k + 1] + key[(k + 1) % 8] & 0xFF
+                        total += a
+                    code = x, total & 0xFF
+                    if code in seen:
+                        raise SystemExit("two files of the disc have the same code: %s" % full.decode())
+                    seen.add(code)
+                    rows.append(struct.pack("<2I", n & 0xFFFFFF | code[0] << 24, at & 0xFFFFFF | code[1] << 24))
+                o += sec[o]
+
+    pvd = d.data(16)
+    folder(b"", struct.unpack_from("<I", pvd, 158)[0], struct.unpack_from("<I", pvd, 166)[0])
+    table = struct.pack("<H2BI", len(rows), 6, 6, 0x12345678) + b"".join(rows)
+    if len(table) > INDEX_END - INDEX or any(f[INDEX - base:INDEX_END - base]) or f[INDEXED - base:INDEXED + 5 - base] != bytes(5):
+        raise SystemExit("the list of the disc's files does not fit where the game keeps it")
+    f[INDEX - base:INDEX - base + len(table)] = table
+    f[INDEXED - base:INDEXED + 5 - base] = b"\1" * 5
+    d.replace("/SLUS_012.22", bytes(f))
+    return table
 
 
 def lines_end(f, start, lines):
@@ -222,27 +275,42 @@ def rename(d):
         raise SystemExit("the car's name was found %d times, expected 6" % n)
 
 
-def drawings(d):
-    """front and rear of the Panda (tools/disegno.py), in the format of the other cars'"""
-    two = b""
-    for name in ("front", "rear"):
-        t = open(os.path.join(ROOT, "build/panda", name + ".tim"), "rb").read()
-        if len(t) != DRAWING:
-            raise SystemExit("%s.tim is %d bytes, the game's drawings are %d" % (name, len(t), DRAWING))
-        two += t
-    return two
+def page_of_cars(d, pages_size):
+    """What goes in the room of the drawings: three headers of pictures (the game loads one of each kind when the menus open and
+    keeps where it stands: what it loads is not looked at), the unpacking program, the table, the packed cars.
+    -> (the room's bytes, the bytes that go on after the pages, addresses for src/cars.c, the three headers' places)"""
+    f = d.read(TEXT_BLOBS)
+    at = lambda table, i: struct.unpack_from("<I", f, table - OVR_LOAD + 4 * i)[0] - OVR_LOAD
+    two = [(f[at(FRONTS, i):at(FRONTS, i) + DRAWING], f[at(REARS, i):at(REARS, i) + DRAWING]) for i in range(13)]
+    two.append(tuple(open(os.path.join(ROOT, "build/panda", n + ".tim"), "rb").read() for n in ("front", "rear")))
+    heads = [f[at(t, 0):at(t, 0) + 64] for t in (FRONTS, REARS, BADGES)]
+    code, cat = compila.link("unpack.c", DRAWN + 192, 0x4000, fast=True)
+    table_at = DRAWN + 192 + len(code)
+    size = 16 * pagina.SLOTS + 8 * len(two)
+    room, more, table = pagina.lay(d, two, table_at + size, DRAWN_END)
+    whole = b"".join(heads) + code + table(MENU_FREE + pages_size) + room
+    known = {k: cat[k] for k in ("work_start", "work_stop", "work_rest", "work_on", "inflate")}
+    known.update(packed_cars=table_at, packed_drawings=table_at + 16 * pagina.SLOTS)
+    return whole.ljust(DRAWN_END - DRAWN, b"\0"), more, known, [DRAWN + 64 * i for i in range(3)]
 
 
 def records(d):
     """The records car by car (src/): our code goes into the programs, and these few places call it."""
     OURS = ("records_sum", "names_sum", "today", "driver_file", "always_on")      # of resident.c, for the others
-    unknown = {k: 0 for k in ("always_at", "always_size", "hook_text", "hook_width", "hook_print", "real_copy", "flush", "saver", "music_start")}
+    unknown = {k: 0 for k in ("always_at", "always_size", "hook_text", "hook_width", "hook_print", "real_copy", "flush", "saver", "more_size")}
     code, at = compila.link("resident.c", 0x80010998, 0x7A4, {"pages_from": MENU_END, "pages_size": 0, **unknown})
     ours = {k: at[k] for k in OURS}
     always, aat = compila.link("always.c", ALWAYS, NAMES_AT - ALWAYS, ours)
-    ours.update({k: aat[k] for k in ("rec_sync", "rec_new", "offer", "placed", "name_find", "name_set", "key_same", "flush", "named", "same_car", "rec_best", "skin_of", "skin_set", "music_goes_on")})
-    pages, pat = compila.link("pages.c", MENU_FREE, 0x7000, {**ours, "panda_front": BADGES, "panda_rear": BADGES + DRAWING})
-    code, at = compila.link("resident.c", 0x80010998, 0x7A4, {"pages_from": MENU_END, "pages_size": len(pages), "always_at": ALWAYS,
+    ours.update({k: aat[k] for k in ("rec_sync", "rec_new", "offer", "placed", "name_find", "name_set", "key_same", "flush", "named", "same_car", "rec_best", "skin_of", "skin_set", "reading", "books_old", "reading_file", "reading_to")})
+    known = {k: 0 for k in ("work_start", "work_stop", "work_rest", "work_on", "inflate", "packed_cars", "packed_drawings")}
+    pages, pat = compila.link("pages.c", MENU_FREE, 0x7000, {**ours, **known})
+    pages_size = len(pages) + 3 & ~3
+    cars, more_cars, known, empty = page_of_cars(d, pages_size)
+    pages, pat = compila.link("pages.c", MENU_FREE, 0x7000, {**ours, **known})
+    if len(pages) + 3 & ~3 != pages_size:
+        raise SystemExit("the pages changed length between the two passes")
+    pages, more_cars = pages.ljust(pages_size, b"\0"), more_cars.ljust(len(more_cars) + 3 & ~3, b"\0")
+    code, at = compila.link("resident.c", 0x80010998, 0x7A4, {"pages_from": MENU_END, "pages_size": len(pages), "more_size": len(more_cars), "always_at": ALWAYS,
                             "always_size": len(always), "saver": aat["saver"], **{k: aat[k] for k in unknown if k in aat}})
     if any(at[k] != ours[k] for k in OURS):
         raise SystemExit("the resident code moved between the two passes")
@@ -269,15 +337,18 @@ def records(d):
     todo = {
         slus: [(0x80010998, None, code.ljust(0x7A4, b"\0"), "a drawing routine nobody calls: our resident code"),
                (0x80017C54, bytes(0x6C), who.ljust(0x6C, b"\0"), "27 empty instructions nobody reaches: whose car is being loaded"),
-               (0x8001B29C, word(0x34A5FF00), word(0x34A50000 | CARD & 0xFFFF), "working memory ends 11.5 KB earlier: room to read the card, our code, the names, the table"),
-               (0x80039B50, call(0x800261C8), call(at["music_find"]), "the music goes on from where a loading stopped it"),
+               (0x8001B298, call(0x80027408) + word(0x34A5FF00), call(at["memory"]) + word(0x34A5F500), "working memory ends 11.5 KB earlier (CARD): room to read the card, our code, the names, the table; F500 is this disc's mark for the app"),
                (0x80024C8C, call(0x8001BB18), call(at["picture"]), "once a picture: saving in the background"),
                (0x8003EC98, call(0x80043138), call(at["card_free"]), "the game looks at the card: our writing ends first"),
                (0x8003F550, call(0x80043138), call(at["card_free"]), "the same, the other way it looks"),
                (0x8003EF5C, word(0x24062000), word(0x24060200), "a new file: only its header, not 8 KB of leftovers"),
                (0x8003F30C, call(0x800429FC), call(at["rec_read"]), "reading a file's data"),
                (0x800490C8, word(0x8008CF40), word(at["menu_start"]), "start of the menu program")],
-        boot: [(0x8005C578, call(0x8001C5A8), call(at["rec_defaults"]), "starting records")],
+        boot: [(0x8005C578, call(0x8001C5A8), call(at["rec_defaults"]), "starting records"),
+               *((a, call(0x8005BD18), word(0), "no films at power-on: straight to the menus (the intro still plays when the main menu is left alone)")
+                 for a in (0x8005B6A0, 0x8005B6E0)),
+               *((a, None, word(0), "nor the black after each: the first page stays until the menus are read")
+                 for a in (0x8005B6B0, 0x8005B6B8, 0x8005B6F0, 0x8005B6F8))],
         race: [(0x800D6B74, bytes.fromhex("484878"), bytes.fromhex("1c1c40"), "pause pages: a deeper indigo over the race, so the words stand out"),
                (0x800D6B60, bytes.fromhex("a8b0e0"), bytes.fromhex("a0acf0"), "pause pages: the other lines: a clear lilac, never taken for the chosen white one"),
                (0x800B6404, None, panel.ljust(0x838, b"\0"), "the box of times"),
@@ -297,14 +368,15 @@ def records(d):
                 (0x800628A4, call(0x8005C44C), call(vat["service_show"]), "another player's car is shown")],
         menu: [*((a, call(0x80036548), call(pat["cars_art"]), "the pictures of the page of the cars") for a in
                  (0x8006E8BC, 0x8006E8F0, 0x8006E924, 0x8006F3D0, 0x8006F404, 0x8006F438)),
-               *((a, call(0x80068620), call(pat["cars_hint"]), "its last line") for a in (0x8006EB20, 0x8006F628)),
-               *((a, call(0x8008D1BC), word(0x24020001), "the game's slip: the drawings of car number «line», then the right ones, at every picture") for a in (0x8006E844, 0x8006F358)),
+               *((a, None, words(0x3C020000 | (h + 0x8000 >> 16), 0x8C420000 | h & 0xFFFF, 0x03E00008, 0), "a car's picture: only which one it is; src/cars.c puts it in picture memory")
+                 for a, h in ((0x8008D1BC, 0x80098858), (0x8008D25C, 0x8009885C), (0x8008D2FC, 0x80098860))),
                *((a, call(0x8006E46C), call(pat["cars_figures"]), "engine, weight and driven wheels: the Panda has its own") for a in (0x8006E958, 0x8006F468)),
                (0x80082598, None, go(pat["cars_open"]), "its list in a rally: one line a car"),
                (0x8008A060, None, go(pat["cars_open"]), "and in the arcade"),
+               (0x800664C8, word(0x2C6301F5), word(0x2C630001), "the title picture: it stood still for five seconds"),
                (0x80065D0C, call(0x8002C478), call(pat["cars_scene"]), "the menus' empty 3D scene: the car goes in it"),
-               (BADGES, None, drawings(d), "the Panda's two drawings, where the badges of the cars were"),
-               (0x80159294, None, word(BADGE) * 21, "the badge of every car: the one left"),
+               (DRAWN, None, cars, "all the cars, packed, where their drawings were"),
+               *((t, None, word(a) * n, "nothing looks for the drawings there any more") for t, a, n in zip((FRONTS, REARS, BADGES), empty, (13, 13, 21))),
                (MENU_BUILD, call(0x800897E0), call(pat["pages"]), "the builder of the arcade lap records page"),
                (0x8008CC58, call(0x80088374), call(pat["choice_page"]), "the builder of the page that asks who drives"),
                (0x8008CA30, call(0x80086614), call(pat["drivers_page"]), "the builder of Drivers in the main menu"),
@@ -322,6 +394,7 @@ def records(d):
     }
     d.replace("/CMR2/FONT_GAM.BFL", caratteri.font(d.read("/CMR2/FONT_GAM.BFL")))
     d.replace("/CMR2/EFFECTS.TXB", contagiri.bar(contagiri.dial(d.read("/CMR2/EFFECTS.TXB"))))
+    boot_at = d.find("/CMR2/BOOT.OVR")[0]
     for (path, base), changes in todo.items():
         f = bytearray(d.read(path))
         for a, was, now, why in changes:
@@ -358,10 +431,13 @@ def records(d):
                         f[o:o + 4], n = now, n + 1
             if n != 76:
                 raise SystemExit("FRONTEND.OVR: %d texts in the pages of records and stages, expected 76" % n)
-            more = d.move("/CMR2/INTRO.OVR", SPARE)      # the file after it on the disc makes room
-            d.replace(path, caratteri.menu(bytes(f)) + pages + always, more)
+            more = d.move("/CMR2/INTRO.OVR", SPARE)      # the file after it on the disc makes room, and the one before
+            more += d.move("/CMR2/BOOT.OVR", SPARE + more)
+            d.begin(path, boot_at)
+            d.replace(path, caratteri.menu(bytes(f)) + pages + more_cars + always, more)
         else:
             d.replace(path, bytes(f))
+    print("page of the cars: %d bytes of %d, %d more after the pages" % (len(cars.rstrip(b"\0")), DRAWN_END - DRAWN, len(more_cars)))
     print("records: always %d of %d, resident %d of %d bytes, box %d of %d, corner %d of %d, shared %d of %d, pages %d, panda %d of %d, service %d of %d" % (len(always), NAMES_AT - ALWAYS, len(code), 0x7A4, len(panel), 0x838, len(corner), 0x9E8, len(shared), 0x1C0, len(pages), len(panda), FIGURES_END - FIGURES - 0x20, len(service), 0x11C))
 
 
@@ -397,6 +473,7 @@ def main():
             d.replace(path, bytes(cur))
         rename(d)
         records(d)
+        index(d)                                  # the last thing: it holds the places and lengths of all the others
         n = d.written
     os.replace(tmp, os.path.join(OUT, ours[0]))
     for old, new in zip(names[1:], ours[1:]):

@@ -33,6 +33,12 @@ static s8 job = -1;                          /* 0-3 a driver, 4 the settings, -1
 static u8 step;
 static s16 pause;
 
+/* A driver's file is read here too, in the background: src/pilots.c asks (reading = 1) and looks later (2 done, 3 not). */
+#define BOOK 5
+u8 reading, books_old;                       /* books_old: a driver's file has been written since they were read */
+const u8 *reading_file;
+void *reading_to;
+
 static u8 *changed(s32 i) { return i == SETTINGS_FILE ? &D_8004925D : &D_8004E350[i]; }
 
 /* the game's mark of a whole file: the same words every time, so a file caught half written is still good */
@@ -95,12 +101,14 @@ static void next(void) {                     /* the piece of this step: read, or
         if (step == READS) ready();
         if (step < READS) func_800429FC(p->from, p->at, p->size);
         else func_80042C64(p->from, p->at, p->size);
-    } else func_80042C64(&D_8004E354[job], 0x200, 0x680);
+    } else if (job == BOOK) func_800429FC(reading_to, 0x200, 0x680);
+    else func_80042C64(&D_8004E354[job], 0x200, 0x680);
 }
 
 static void stop(s32 bad) {
     func_800429B8();
-    if (bad) { *changed(job) = 1; pause = 120; }
+    if (job == BOOK) reading = bad ? 3 : 2;
+    else if (bad) { *changed(job) = 1; pause = 120; }
     job = -1;
 }
 
@@ -118,6 +126,7 @@ static void start(s32 i) {
         p[5] &= ~(3 << 28);
         if (!p[0x644 / 4]) { p[0x644 / 4] = 0xAA000151; p[0x648 / 4] = 0x69000151; }
         p[0] = ~p[0x644 / 4]; p[1] = ~p[0x648 / 4];
+        books_old = 1;
     }
     r = func_80042830(0, name, 1);
     if (r == 5) {                            /* a new file */
@@ -166,7 +175,13 @@ void saver(void) {
     if (job >= 0) { go_on(1); return; }
     if (pause) { pause--; return; }
     if (D_8005A8CC || D_8005A8E0 >= 0) return;       /* the game is using the card */
-    for (i = SETTINGS_FILE; i >= 0; i--) if (*changed(i)) { start(i); return; }
+    for (i = 0; i < SETTINGS_FILE; i++) if (*changed(i)) { start(i); return; }
+    if (reading == 1) {                      /* before the settings, which take two seconds: somebody may be waiting for it */
+        job = BOOK;
+        if (func_80042830(0, reading_file, 1)) { reading = 3; job = -1; func_8003EC68(0); } else next();
+        return;
+    }
+    if (D_8004925D) start(SETTINGS_FILE);
 }
 
 void flush(void) { while (job >= 0) go_on(0); }
@@ -207,7 +222,8 @@ s32 offer(s32 track, u32 car, u32 time, const u8 *name, s32 automatic, u32 day) 
     return car;
 }
 
-/* What the game itself remembers (its one record a track, every loaded driver's own best) is also a car's record. */
+/* What the game itself remembers (its one record a track, every loaded driver's own best) is also a car's record; driven who
+ * knows when: a lap of now has had its day already, from rec_lap() (src/lap.c). */
 void rec_sync(void) {
     s32 t, d;
     GameRec *g = func_8001CB90()->lap;
@@ -309,19 +325,3 @@ __asm__(
     ".globl hook_print\nhook_print:\n lui $t8, 0x8005\n addiu $t8, $t8, 0x4B6C\n subu $t8, $a0, $t8\n sltiu $t8, $t8, 0x100\n beqz $t8, 1f\n nop\n"
     "through hook_print1, $a1\n through hook_print2, $a2\n through hook_print3, $a3\n 1: .word 0xafa50004, 0xafa60008\n j func_800264A8\n nop\n"
     ".set reorder\n.set at\n");
-
-/* The music comes from the disc and every file read stops it: the page of the cars reads one at every car. When asked,
- * it starts again from where it was: two and a half sectors a picture; its eight tunes are woven 32 sectors at a time. */
-s32 VSync(s32); void func_8003A030(s32 sector, u8 *at);
-static s32 two(u8 bcd) { return (bcd >> 4) * 10 + (bcd & 15); }
-u32 music_goes_on;                           /* 0, or the picture it was stopped at */
-void music_start(File *f) {                  /* its file has just been found */
-    static u32 since;
-    u32 now = VSync(-1), gone = (music_goes_on - since) * 5 / 2 & ~31;
-    since = now;
-    if (music_goes_on && gone < (u32)f->size >> 11) {
-        func_8003A030((two(f->at[0]) * 60 + two(f->at[1])) * 75 + two(f->at[2]) - 150 + gone, f->at);
-        since -= gone * 2 / 5;
-    }
-    music_goes_on = 0;
-}

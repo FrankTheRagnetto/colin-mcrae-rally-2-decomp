@@ -23,3 +23,6 @@ u32 records_sum(const CarRecs *);
 void flush(void);                            /* wait until everything is on the card */
 void saver(void);                            /* once a picture */
 typedef struct { u8 at[4]; s32 size; u8 name[16]; } File;             /* a file of the disc: minutes, seconds, sectors; bytes */
+extern u8 reading, books_old;                 /* src/always.c reads a driver's file: 1 asked, 2 done, 3 not */
+extern const u8 *reading_file;
+extern void *reading_to;

@@ -56,6 +56,9 @@ YELLOW_DEPTH = 0.4               # the red's painted shadows go down to 40%: on 
 ROOM = {"C1": 139264, "D1": 55296, "D3": 47104, "E3": 43008, "F3": 22528}    # bytes the disc has for each file
 HALF = {"sedili", "comandi", "plancia", "porta_a", "porta_p", "portellone"}  # seen only through the glass: half size
 
+WHOLE = {"rear", "plate", "light_tail", "light_head", "roof", "glass", "trim", "wheel"}       # what one looks at all race long, from behind: never
+                                 # cut down where there is a whole page (it was two thirds empty)
+
 
 def srgb(c):
     return [int(round(255 * (12.92 * x if x < 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055))) for x in c[:3]]
@@ -116,7 +119,7 @@ def atlas(mats, used, tex_dir, lv):
     names = sorted({mats[m]["image"] for m in used if mats[m]["image"]} - {"wheel"})
     for name in ["wheel"] + names:
         im = Image.open(os.path.join(tex_dir, name + ".png")).convert("RGBA")
-        k = lv["shrink"] * (2 if name in HALF else 1)
+        k = 1 if name in WHOLE and lv["shrink"] == 2 else lv["shrink"] * (2 if name in HALF else 1)
         if k > 1:
             im = im.resize((max(1, im.width // k), max(1, im.height // k)), Image.NEAREST)
         a = np.array(im)
@@ -191,7 +194,75 @@ def atlas(mats, used, tex_dir, lv):
     return items, first, seconds
 
 
-def build(cue, level="C1", scale=1):
+THIN = 0.045                     # metres: a strip of the shell narrower than this is a dot high, or none, on the screen
+
+
+def calm(tris):
+    """The thin strips of the shell (the top of the bumper's step, of the bar over the plate) take the light of the wide face
+    they border on. Facing the sky they were much lighter than what is round them, and one dot high: they blinked."""
+    shell = [(t, np.array([c["p"] for c in t["c"]])) for t in tris if t["o"] == "body" and t["m"] in PAINT]
+    wide, thin = [], []
+    for t, p in shell:
+        n = np.cross(p[1] - p[0], p[2] - p[0])
+        longest = max(np.linalg.norm(p[i] - p[i - 1]) for i in range(3))
+        (thin if np.linalg.norm(n) / (longest or 1) < THIN else wide).append((t, p, np.linalg.norm(n)))
+    middle = np.array([p.mean(0) for _, p, _ in wide])
+    for t, p, _ in thin:
+        near = sorted(range(len(wide)), key=lambda i: min(np.linalg.norm(wide[i][1] - c, axis=1).min() for c in p) + .05 * np.linalg.norm(middle[i] - p.mean(0)))[:3]
+        best = max(near, key=lambda i: wide[i][2])
+        n = np.sum([c["n"] for c in wide[best][0]["c"]], 0)
+        for c in t["c"]:
+            c["n"] = list(n / np.linalg.norm(n))
+
+
+def triangles(m, tim):
+    """a model as the game will read it -> {piece: [(three corners in metres, middle colour lit from above, holes)]}, for
+    ordine.py; holes = None, or (the 3 picture positions, 256 x 256 dots of its picture: True where nothing is drawn: the frame of the rear window)"""
+    h = bfl.model(m)
+    x0, y0, w, rows = struct.unpack_from("<4H", tim, 12)
+    dots = np.frombuffer(tim, "<u2", offset=20, count=w * rows).reshape(rows, w)
+    out, empty = {}, {}
+
+    def hole(t, page, table):
+        if (page, table) not in empty:
+            four = dots[:, (page & 15) * 64 - x0:][:256, :64]
+            index = np.stack([four >> 4 * j & 15 for j in range(4)], -1).reshape(four.shape[0], -1)
+            nothing = dots[(table >> 6) - y0, (table & 63) * 16 - x0:][:16] == 0
+            whole = np.zeros((512, 256), bool)
+            whole[y0 & 255:(y0 & 255) + len(index), :index.shape[1]] = nothing[index]
+            empty[page, table] = whole
+        uv = np.array(t[:6]).reshape(3, 2)
+        a, b = uv.min(0), uv.max(0) + 1
+        return (uv, empty[page, table]) if empty[page, table][a[1]:b[1], a[0]:b[0]].any() else None
+    for i in range(h["nNode"]):
+        o = h["nodeo"] + 0xBC * i
+        p, mesh = m[o + 0x14], struct.unpack_from("<i", m, o + 0x10)[0]
+        if mesh < 0:
+            continue
+        q = h["mesho"] + mesh
+        n, (a, b) = struct.unpack_from("<H", m, q + 0x1A)[0], struct.unpack_from("<2i", m, q + 0x1C)
+        out[p] = []
+        for k in range(n):
+            t = struct.unpack_from("<6BHI", m, h["blobA"] + a + 12 * k)
+            corner = [struct.unpack_from("<3h3b", m, h["blobB"] + b + 12 * ((t[7] >> 10 * j & 1023) // 3)) for j in range(3)]
+            v, up = np.array([c[:3] for c in corner]) / UNIT, sum(c[4] for c in corner) / 381
+            if p in (2, 4):
+                v = v * (-1, 1, -1)          # the right-hand wheels are the same one, half turned
+            if p < 5:
+                v = v + np.array(struct.unpack_from("<3i", m, o + 0x6C)) / 65536
+            page, table = h["tex"][t[6]]
+            colours = []
+            for s in ((.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (.34, .33, .33)):
+                u, y = int(sum(c * t[2 * j] for j, c in enumerate(s))), int(sum(c * t[2 * j + 1] for j, c in enumerate(s)))
+                d = int(dots[y + (256 if page & 16 else 0) - y0, (page & 15) * 64 - x0 + u // 4]) >> 4 * (u & 3) & 15
+                c = int(dots[(table >> 6) - y0, (table & 63) * 16 - x0 + d])
+                colours.append([(c >> 5 * j & 31) * 8 for j in range(3)])
+            out[p].append((v, np.mean(colours, 0) * (.75 + .5 * up), hole(t, page, table)))
+    return out
+
+
+def build(cue, level="C1", scale=1, plan=None, write=True):
+    """plan = what ordine.py found (None: the one kept in ordine.json) -> (file, {piece: which triangle of the source each one is})"""
     lv = LEVELS[level]
     src = json.load(open(os.path.join(ROOT, "build", lv["src"], "panda.json")))
     mats = src["materials"]
@@ -206,7 +277,15 @@ def build(cue, level="C1", scale=1):
         mi = struct.unpack_from("<i", dm, o + 0x10)[0]
         if mi >= 0:
             dmesh[dm[o + 0x14]] = bytearray(dm[dh["mesho"] + mi:dh["mesho"] + mi + 0x4C])
-    tris = [(part_of(t, lv), t) for t in src["tris"]]
+    if plan is None:
+        plan = json.load(open(os.path.join(HERE, "ordine.json"))).get(level, {})
+    calm(src["tris"])
+    rank, over = {t: i for i, t in enumerate(plan.get("order", []))}, set(plan.get("over", []))
+    if over and any(part_of(src["tris"][i], lv) != 5 for i in over):
+        raise SystemExit("ordine.json is of another model: python3 remaster/tools/ordine.py <disc.cue>")
+    for i, t in enumerate(src["tris"]):
+        t["i"] = i
+    tris = [(8 if t["i"] in over else part_of(t, lv), t) for t in sorted(src["tris"], key=lambda t: rank.get(t["i"], -1))]
     tris = [(p, t) for p, t in tris if p]
     used = set()                 # one layout of pictures for all the files that share a place in picture memory: in an
     for other in LEVELS.values():            # arcade race the rival's E3 pictures are loaded over the player's D3 (GAME/8007F460)
@@ -246,7 +325,7 @@ def build(cue, level="C1", scale=1):
         for part, t in tris:
             if part in (2, 3, 4):
                 continue             # one wheel shape for the four (the game's way): each wheel's place turns it the right way round
-            P = parts.setdefault(part, {"v": {}, "t": []})
+            P = parts.setdefault(part, {"v": {}, "t": [], "i": []})
             n, it = by_img[mats[t["m"]]["image"]] if mats[t["m"]]["image"] else by_img["#flat"]
             h, w = it["idx"].shape
             ids, uvs = [], []
@@ -266,11 +345,12 @@ def build(cue, level="C1", scale=1):
                     v = it["y"] + min(h - 1, max(0, int((1 - c["uv"][1]) * h)))
                     uvs.append((u, v))
             if len(set(ids)) == 3:
-                P["t"].append((uvs[::-1], n, ids[::-1], part == 5 and t["m"] in PAINT))   # the game's z runs the other way: mirrored place, corners reversed
-        over = [p for p, P in parts.items() if len(P["v"]) > 341 and coarse.get(p, 0) < 4]
-        if not over:
+                P["i"].append(t.get("i"))
+                P["t"].append((uvs[::-1], n, ids[::-1], t["m"] in PAINT))   # the game's z runs the other way: mirrored place, corners reversed
+        heavy = [p for p, P in parts.items() if len(P["v"]) > 341 and coarse.get(p, 0) < 4]
+        if not heavy:
             break
-        for p in over:
+        for p in heavy:
             coarse[p] = coarse.get(p, 0) + 1
     order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 14]
     order = [p for p in order if p == 0 or p in parts or (p <= 4 and not lv["one"])]
@@ -292,6 +372,8 @@ def build(cue, level="C1", scale=1):
         struct.pack_into("<H", m, 0x1A, len(P["t"]))
         if part == 7:
             struct.pack_into("<h", m, 0x4A, BEHIND)
+        if part == 6 and "windows" in plan:
+            struct.pack_into("<h", m, 0x4A, plan["windows"])
         struct.pack_into("<2i", m, 0x1C, len(blobA), len(blobB))
         for _, g, nb in vs:
             blobB += struct.pack("<3h3b3B", *[int(x) for x in g], *[int(x) for x in nb], 0x80, 0x80, 0x80)
@@ -336,6 +418,10 @@ def build(cue, level="C1", scale=1):
     data = b"".join(struct.pack("<I", len(b)) + b for b in out)
     if scale == 1 and len(data) > ROOM[level]:
         raise SystemExit("PANDA_%s: %d bytes, the disc has room for %d" % (level, len(data), ROOM[level]))
+    sources = {p: P["i"] for p, P in parts.items()}
+    sources.update({p: sources[1] for p in (2, 3, 4) if 1 in sources})
+    if not write:
+        return data, sources
     os.makedirs(os.path.join(ROOT, "build/auto"), exist_ok=True)
     name = "PANDA_%s.BFL" % level if scale == 1 else "PANDA_%s_x%d.BFL" % (level, scale)
     open(os.path.join(ROOT, "build/auto", name), "wb").write(data)
@@ -347,7 +433,7 @@ def build(cue, level="C1", scale=1):
     json.dump(report, open(os.path.join(ROOT, "build/auto/report-%s.json" % level), "w"), indent=1)
     print("AUTO %s: %d bytes, %d triangles (%s)" % (name, len(data), report["total triangles"],
           ", ".join("%s %d/%d" % (k[5:], v["triangles"], v["corners"]) for k, v in report.items() if k.startswith("part "))))
-    return data
+    return data, sources
 
 
 if __name__ == "__main__":

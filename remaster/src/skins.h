@@ -8,4 +8,3 @@ s32 same_car(s32 a, s32 b);
 CarRec *rec_best(s32 track, s32 car);        /* the best lap of a car in any of its colours */
 s32 skin_of(const u8 *key);                  /* 1 = this driver's Panda is the yellow one */
 void skin_set(const u8 *key, s32 yellow);
-extern u32 music_goes_on;                     /* the picture (VSync) it is stopped at: its next start goes on from there */

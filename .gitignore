@@ -17,3 +17,18 @@ out/
 __pycache__/
 .venv/
 .cache/
+# What remaster/build.py makes: it holds the original game
+remaster/build/
+# Memory cards and moments saved in an emulator
+*.srm
+*.mcr
+*.mcd
+*.state
+*.sav
+# Loose files taken out of the disc
+*.BFL
+*.bfl
+*.TXB
+*.txb
+*.TIM
+*.tim
